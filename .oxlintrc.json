@@ -1,0 +1,49 @@
+{
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": "off"
+  },
+  "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results"],
+  "overrides": [
+    {
+      "files": ["src/plan/**", "src/movement/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "react-aria",
+                  "react-aria/**",
+                  "react-aria-components",
+                  "react-aria-components/**",
+                  "react-stately",
+                  "react-stately/**",
+                  "wouter",
+                  "wouter/**",
+                  "**/pitch",
+                  "**/pitch/**",
+                  "**/normal-mode",
+                  "**/normal-mode/**",
+                  "**/fm-mode",
+                  "**/fm-mode/**",
+                  "**/app",
+                  "**/app/**"
+                ],
+                "message": "plan and movement must not depend on React or on anything that draws (F25)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

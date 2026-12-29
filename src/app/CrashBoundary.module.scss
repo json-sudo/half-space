@@ -1,0 +1,11 @@
+.button {
+  margin-top: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--button);
+  border-radius: 8px;
+  background: var(--button);
+  color: var(--button-ink);
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,0 +1,9 @@
+CLAUDE.md
+CONTEXT.md
+GLOSSARY.md
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/

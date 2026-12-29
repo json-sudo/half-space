@@ -1,0 +1,43 @@
+@use '../styles/breakpoint' as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.625rem;
+}
+
+.brand {
+  display: none;
+  font:
+    600 1.3125rem 'Barlow Semi Condensed',
+    sans-serif;
+
+  @include desktop {
+    display: inline;
+  }
+}
+
+.modes {
+  display: flex;
+  border: 1.5px solid var(--button);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.link {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline-offset: -5px;
+  }
+
+  &[aria-current='page'] {
+    background: var(--button);
+    color: var(--button-ink);
+  }
+}

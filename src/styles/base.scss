@@ -1,0 +1,36 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ui);
+  color: var(--ink);
+  font:
+    400 1.0625rem/1.5 Barlow,
+    system-ui,
+    sans-serif;
+}
+
+h1,
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font:
+    600 2.125rem/1.1 'Barlow Semi Condensed',
+    sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
