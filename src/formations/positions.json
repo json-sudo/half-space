@@ -1,0 +1,211 @@
+{
+  "GK": {
+    "labels": {
+      "normal": "GK",
+      "fm": "GK"
+    },
+    "line": "defence",
+    "heights": {
+      "inPossession": 9,
+      "outOfPossession": 9
+    },
+    "widths": {
+      "1": [50]
+    }
+  },
+  "DL": {
+    "labels": {
+      "normal": "FB",
+      "fm": "DL"
+    },
+    "line": "defence",
+    "heights": {
+      "inPossession": 31,
+      "outOfPossession": 29
+    },
+    "widths": {
+      "1": [17]
+    }
+  },
+  "DC": {
+    "labels": {
+      "normal": "CB",
+      "fm": "DC"
+    },
+    "line": "defence",
+    "heights": {
+      "inPossession": 27,
+      "outOfPossession": 24,
+      "outOfPossessionException": 22
+    },
+    "widths": {
+      "1": [50],
+      "2": [37, 63],
+      "3": [31, 50, 70]
+    }
+  },
+  "DR": {
+    "labels": {
+      "normal": "FB",
+      "fm": "DR"
+    },
+    "line": "defence",
+    "heights": {
+      "inPossession": 31,
+      "outOfPossession": 29
+    },
+    "widths": {
+      "1": [83]
+    }
+  },
+  "WBL": {
+    "labels": {
+      "normal": "WB",
+      "fm": "WBL"
+    },
+    "line": "defence",
+    "heights": {
+      "inPossession": 36,
+      "outOfPossession": 32
+    },
+    "widths": {
+      "1": [17]
+    }
+  },
+  "WBR": {
+    "labels": {
+      "normal": "WB",
+      "fm": "WBR"
+    },
+    "line": "defence",
+    "heights": {
+      "inPossession": 36,
+      "outOfPossession": 32
+    },
+    "widths": {
+      "1": [83]
+    }
+  },
+  "DM": {
+    "labels": {
+      "normal": "DM",
+      "fm": "DM"
+    },
+    "line": "midfield",
+    "heights": {
+      "inPossession": 44,
+      "outOfPossession": 40,
+      "outOfPossessionException": 42
+    },
+    "widths": {
+      "1": [50],
+      "2": [37, 63],
+      "3": [31, 50, 70]
+    }
+  },
+  "ML": {
+    "labels": {
+      "normal": "LM",
+      "fm": "ML"
+    },
+    "line": "midfield",
+    "heights": {
+      "inPossession": 62,
+      "outOfPossession": 60
+    },
+    "widths": {
+      "1": [17]
+    }
+  },
+  "MC": {
+    "labels": {
+      "normal": "CM",
+      "fm": "MC"
+    },
+    "line": "midfield",
+    "heights": {
+      "inPossession": 56,
+      "outOfPossession": 54
+    },
+    "widths": {
+      "1": [50],
+      "2": [37, 63],
+      "3": [31, 50, 70]
+    }
+  },
+  "MR": {
+    "labels": {
+      "normal": "RM",
+      "fm": "MR"
+    },
+    "line": "midfield",
+    "heights": {
+      "inPossession": 62,
+      "outOfPossession": 60
+    },
+    "widths": {
+      "1": [83]
+    }
+  },
+  "AML": {
+    "labels": {
+      "normal": "LW",
+      "fm": "AML"
+    },
+    "line": "attack",
+    "heights": {
+      "inPossession": 71,
+      "outOfPossession": 66
+    },
+    "widths": {
+      "1": [17]
+    }
+  },
+  "AMC": {
+    "labels": {
+      "normal": "CAM",
+      "fm": "AMC"
+    },
+    "line": "attack",
+    "heights": {
+      "inPossession": 68,
+      "outOfPossession": 66,
+      "outOfPossessionException": 64
+    },
+    "widths": {
+      "1": [50],
+      "2": [37, 63],
+      "3": [31, 50, 70]
+    }
+  },
+  "AMR": {
+    "labels": {
+      "normal": "RW",
+      "fm": "AMR"
+    },
+    "line": "attack",
+    "heights": {
+      "inPossession": 71,
+      "outOfPossession": 66
+    },
+    "widths": {
+      "1": [83]
+    }
+  },
+  "ST": {
+    "labels": {
+      "normal": "ST",
+      "fm": "ST"
+    },
+    "line": "attack",
+    "heights": {
+      "inPossession": 81,
+      "outOfPossession": 77
+    },
+    "widths": {
+      "1": [50],
+      "2": [37, 63],
+      "3": [31, 50, 70]
+    }
+  }
+}

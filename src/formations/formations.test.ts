@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { formations, positions } from './data'
+import type { PositionId } from './schemas'
+
+const normalFormations = formations.filter((formation) => formation.names.normal !== undefined)
+const fmNames = formations.map((formation) => formation.names.fm)
+const normalNames = normalFormations.map((formation) => formation.names.normal!)
+
+function countOf(ids: PositionId[], wanted: PositionId): number {
+  return ids.filter((id) => id === wanted).length
+}
+
+describe('formations', () => {
+  it('offers 52 in FM mode and 18 in Normal mode', () => {
+    expect(new Set(fmNames).size).toBe(52)
+    expect(fmNames).toHaveLength(52)
+    expect(new Set(normalNames).size).toBe(18)
+    expect(normalNames).toHaveLength(18)
+  })
+
+  it('has 10 outfield players in every formation', () => {
+    for (const formation of formations) {
+      expect(formation.positions).toHaveLength(10)
+      expect(formation.positions).not.toContain('GK')
+    }
+  })
+
+  it('shares positions only between 5-2-2-1 and 3-4-3 narrow', () => {
+    const namesByShape = new Map<string, string[]>()
+    for (const formation of formations) {
+      const shape = formation.positions.toSorted().join()
+      namesByShape.set(shape, [...(namesByShape.get(shape) ?? []), formation.names.fm])
+    }
+
+    const shared = [...namesByShape.values()].filter((names) => names.length > 1)
+
+    expect(shared.map((names) => names.toSorted())).toEqual([['3-4-3 narrow', '5-2-2-1']])
+  })
+
+  it('calls 3-4-3 narrow 3-4-2-1 in Normal mode, and every other formation by one name', () => {
+    const renamed = normalFormations
+      .filter((formation) => formation.names.normal !== formation.names.fm)
+      .map((formation) => formation.names)
+
+    expect(renamed).toEqual([{ fm: '3-4-3 narrow', normal: '3-4-2-1' }])
+  })
+
+  it('uses wing backs and no full backs with 5 defenders', () => {
+    const backFives = formations.filter(
+      (formation) =>
+        formation.positions.filter((id) => positions[id].line === 'defence').length === 5,
+    )
+
+    expect(backFives.length).toBeGreaterThan(0)
+    for (const { positions: ids } of backFives) {
+      expect([countOf(ids, 'WBL'), countOf(ids, 'WBR')]).toEqual([1, 1])
+      expect([countOf(ids, 'DL'), countOf(ids, 'DR')]).toEqual([0, 0])
+    }
+  })
+
+  it('never shows "wide" or an FM27 internal name', () => {
+    for (const name of [...fmNames, ...normalNames]) {
+      expect(name).not.toMatch(/wide|asymmetric|\d{3}/i)
+    }
+  })
+
+  it('shows "narrow" in FM mode only', () => {
+    expect(fmNames.some((name) => name.endsWith(' narrow'))).toBe(true)
+    for (const name of normalNames) {
+      expect(name).not.toMatch(/narrow/i)
+    }
+  })
+})
