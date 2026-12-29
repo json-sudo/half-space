@@ -1,0 +1,113 @@
+import { describe, expect, it } from 'vitest'
+import { formations } from './data'
+import type { Phase, PositionId } from './schemas'
+import { startingPlaces } from './startingPlaces'
+
+const phases: Phase[] = ['inPossession', 'outOfPossession']
+const backThree: PositionId[] = ['DC', 'DC', 'DC']
+const backFour: PositionId[] = ['DL', 'DC', 'DC', 'DR']
+const backFive: PositionId[] = ['WBL', 'DC', 'DC', 'DC', 'WBR']
+
+function heightsOf(teamPositions: PositionId[], wanted: PositionId, phase: Phase): number[] {
+  return startingPlaces(teamPositions, phase)
+    .filter((_, playerIndex) => teamPositions[playerIndex] === wanted)
+    .map((place) => place.height)
+}
+
+function widthsOf(teamPositions: PositionId[]): number[] {
+  return startingPlaces(teamPositions, 'inPossession').map((place) => place.width)
+}
+
+describe('starting places', () => {
+  it.each([
+    ['GK', 9, 9],
+    ['DL', 31, 29],
+    ['DR', 31, 29],
+    ['WBL', 36, 32],
+    ['WBR', 36, 32],
+    ['ML', 62, 60],
+    ['MC', 56, 54],
+    ['MR', 62, 60],
+    ['AML', 71, 66],
+    ['AMR', 71, 66],
+    ['ST', 81, 77],
+  ] as const)('put a %s at its height in each phase', (position, inPossession, outOfPossession) => {
+    expect(heightsOf([position], position, 'inPossession')).toEqual([inPossession])
+    expect(heightsOf([position], position, 'outOfPossession')).toEqual([outOfPossession])
+  })
+
+  it.each([
+    ['two', backFour, 24],
+    ['three', backThree, 22],
+    ['three between wing backs', backFive, 22],
+  ])('set the height of %s centre backs', (_, teamPositions, outOfPossession) => {
+    expect(new Set(heightsOf(teamPositions, 'DC', 'outOfPossession'))).toEqual(
+      new Set([outOfPossession]),
+    )
+    expect(new Set(heightsOf(teamPositions, 'DC', 'inPossession'))).toEqual(new Set([27]))
+  })
+
+  it.each([
+    [1, 64],
+    [2, 66],
+    [3, 66],
+  ])('set the height of %i attacking midfielders', (count, outOfPossession) => {
+    const teamPositions = Array.from({ length: count }, (): PositionId => 'AMC')
+
+    expect(new Set(heightsOf(teamPositions, 'AMC', 'outOfPossession'))).toEqual(
+      new Set([outOfPossession]),
+    )
+    expect(new Set(heightsOf(teamPositions, 'AMC', 'inPossession'))).toEqual(new Set([68]))
+  })
+
+  it.each([
+    ['one in front of a back four', [...backFour, 'DM'], [42]],
+    ['two in front of a back four', [...backFour, 'DM', 'DM'], [42, 42]],
+    ['one in front of a back two', ['DC', 'DC', 'DM'], [40]],
+    ['one in front of a back three', [...backThree, 'DM'], [40]],
+    ['one in front of a full back and two centre backs', ['DL', 'DC', 'DC', 'DM'], [40]],
+    ['one in front of a back five', [...backFive, 'DM'], [40]],
+    ['two in front of a back five', [...backFive, 'DM', 'DM'], [40, 40]],
+  ] satisfies [string, PositionId[], number[]][])(
+    'set the height of defensive midfielders, %s',
+    (_, teamPositions, outOfPossession) => {
+      expect(heightsOf(teamPositions, 'DM', 'outOfPossession')).toEqual(outOfPossession)
+      expect(new Set(heightsOf(teamPositions, 'DM', 'inPossession'))).toEqual(new Set([44]))
+    },
+  )
+
+  it.each(['GK', 'DC', 'DM', 'MC', 'AMC', 'ST'] as const)('centre a lone %s', (position) => {
+    expect(widthsOf([position])).toEqual([50])
+  })
+
+  it.each(['DC', 'DM', 'MC', 'AMC', 'ST'] as const)('split two %s from the left', (position) => {
+    expect(widthsOf([position, position])).toEqual([37, 63])
+  })
+
+  it.each(['DC', 'DM', 'MC', 'AMC', 'ST'] as const)('spread three %s from the left', (position) => {
+    expect(widthsOf([position, position, position])).toEqual([31, 50, 70])
+  })
+
+  it.each([
+    ['DL', 'DR'],
+    ['WBL', 'WBR'],
+    ['ML', 'MR'],
+    ['AML', 'AMR'],
+  ] as const)('put %s and %s wide', (left, right) => {
+    expect(widthsOf([left, right])).toEqual([17, 83])
+  })
+
+  it('refuse more players in one position than have widths', () => {
+    expect(() => startingPlaces(['MC', 'MC', 'MC', 'MC'], 'inPossession')).toThrow(RangeError)
+  })
+
+  it.each(phases)('never share a place in any formation %s', (phase) => {
+    for (const { positions } of formations) {
+      const places = startingPlaces(['GK', ...positions], phase)
+      const distinct = new Set(places.map(({ width, height }) => `${width},${height}`))
+
+      expect(places).toHaveLength(11)
+      expect(distinct.size).toBe(11)
+    }
+  })
+})

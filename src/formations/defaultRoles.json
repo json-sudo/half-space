@@ -1,0 +1,48 @@
+{
+  "inPossession": {
+    "GK": "Goalkeeper",
+    "DL": "Full-Back",
+    "DC": "Centre-Back",
+    "DR": "Full-Back",
+    "WBL": "Wing-Back",
+    "WBR": "Wing-Back",
+    "DM": "Defensive Midfielder",
+    "ML": "Winger",
+    "MC": "Central Midfielder",
+    "MR": "Winger",
+    "AML": "Winger",
+    "AMC": "Attacking Midfielder",
+    "AMR": "Winger",
+    "ST": "Centre Forward"
+  },
+  "outOfPossession": {
+    "GK": "Goalkeeper",
+    "DL": "Full-Back",
+    "DC": "Centre-Back",
+    "DR": "Full-Back",
+    "WBL": "Wing-Back",
+    "WBR": "Wing-Back",
+    "DM": "Defensive Midfielder",
+    "ML": "Wide Midfielder",
+    "MC": "Central Midfielder",
+    "MR": "Wide Midfielder",
+    "AML": "Winger",
+    "AMC": "Attacking Midfielder",
+    "AMR": "Winger",
+    "ST": "Centre Forward"
+  },
+  "sharedInPossession": {
+    "DM": {
+      "side": "left",
+      "role": "Deep-Lying Playmaker"
+    },
+    "MC": {
+      "side": "left",
+      "role": "Attacking Midfielder"
+    },
+    "ST": {
+      "side": "right",
+      "role": "Deep-Lying Forward"
+    }
+  }
+}
