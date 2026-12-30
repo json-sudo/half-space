@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
-import { type Page, pageTitle } from './pageTitle'
 
-export function usePageTitle(page: Page): void {
+export function usePageTitle(pageName: string): void {
   useEffect(() => {
-    document.title = pageTitle(page)
-  }, [page])
+    document.title = `${pageName} - half-space`
+  }, [pageName])
 }

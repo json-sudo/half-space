@@ -2,7 +2,7 @@ import { Link } from 'wouter'
 import { usePageTitle } from './usePageTitle'
 
 export function ErrorPage() {
-  usePageTitle('not-found')
+  usePageTitle('Page not found')
 
   return (
     <>
