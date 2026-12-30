@@ -12,7 +12,6 @@ const positionSchema = z.strictObject({
   yCoordinates: z.strictObject({
     inPossession: percentage,
     outOfPossession: percentage,
-    outOfPossessionAlternative: percentage.optional(),
   }),
   xCoordinates: z.strictObject({
     1: z.tuple([percentage]),
