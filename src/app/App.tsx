@@ -1,7 +1,7 @@
 import { Route, Switch } from 'wouter'
 import { FmMode } from '../fm-mode/FmMode'
 import { NormalMode } from '../normal-mode/NormalMode'
-import { fmMode, normalMode } from './addresses'
+import { fmModeAddress, normalModeAddress } from './addresses'
 import styles from './App.module.scss'
 import { ErrorPage } from './ErrorPage'
 import { Header } from './Header'
@@ -13,12 +13,12 @@ export function App() {
       <Header />
       <main className={styles['main']} tabIndex={-1}>
         <Switch>
-          <Route path={normalMode.pattern}>
+          <Route path={normalModeAddress.pattern}>
             <ModeScreen key="normal-mode" page="normal-mode">
               <NormalMode />
             </ModeScreen>
           </Route>
-          <Route path={fmMode.pattern}>
+          <Route path={fmModeAddress.pattern}>
             <ModeScreen key="fm-mode" page="fm-mode">
               <FmMode />
             </ModeScreen>

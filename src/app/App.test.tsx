@@ -5,11 +5,11 @@ import { Router } from 'wouter'
 import { memoryLocation } from 'wouter/memory-location'
 import { App } from './App'
 
-const fmMode = vi.hoisted(() => ({ isBroken: false }))
+const fmModeMock = vi.hoisted(() => ({ isBroken: false }))
 
 vi.mock('../fm-mode/FmMode', () => ({
   FmMode: () => {
-    if (fmMode.isBroken) {
+    if (fmModeMock.isBroken) {
       throw new Error('FM mode broke')
     }
     return <h1>FM mode</h1>
@@ -25,7 +25,7 @@ function openAt(path: string) {
 }
 
 beforeEach(() => {
-  fmMode.isBroken = false
+  fmModeMock.isBroken = false
 })
 
 it.each([
@@ -42,7 +42,7 @@ it.each([
 describe('when a mode crashes', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    fmMode.isBroken = true
+    fmModeMock.isBroken = true
   })
 
   it('still gives the tab the title of that mode', () => {

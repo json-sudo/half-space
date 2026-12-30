@@ -5,10 +5,7 @@ test('Normal mode is at /', async ({ page }) => {
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Normal mode')
   await expect(page).toHaveTitle('Normal mode - half-space')
-  await expect(page.getByRole('link', { name: 'Normal mode' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  )
+  await expect(page.getByRole('link', { name: 'Normal mode' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('FM mode is at /fm and stays there after a reload', async ({ page }) => {

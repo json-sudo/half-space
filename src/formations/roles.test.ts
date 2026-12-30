@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { formations, positions, roles } from './data'
-import { rolesFor } from './rolesFor'
-import type { Phase, PositionId } from './schemas'
+import { allowedRoles } from './allowedRoles'
+import { phaseSchema, type Phase, type PositionId } from './schemas'
+import { withGoalkeeper } from './testHelpers'
 
-const phases: Phase[] = ['inPossession', 'outOfPossession']
+const phases = phaseSchema.options
 
-function namesFor(teamPositions: PositionId[], playerIndex: number, phase: Phase): string[] {
-  return rolesFor(teamPositions, playerIndex, phase).map((role) => role.name)
+function namesFor(positionsLeftToRight: PositionId[], playerIndex: number, phase: Phase): string[] {
+  return allowedRoles(positionsLeftToRight, playerIndex, phase).map((role) => role.name)
 }
 
 describe('roles', () => {
@@ -20,22 +21,18 @@ describe('roles', () => {
     expect(new Set(names).size).toBe(count)
   })
 
-  it.each(phases)('gives every formation position a height and a role %s', (phase) => {
-    for (const { positions: outfield } of formations) {
-      const team: PositionId[] = ['GK', ...outfield]
-      team.forEach((position, playerIndex) => {
-        expect(positions[position].heights[phase]).toBeGreaterThan(0)
-        expect(rolesFor(team, playerIndex, phase).length).toBeGreaterThan(0)
+  it.each(phases)('gives every formation position a y coordinate and a role %s', (phase) => {
+    for (const { outfieldPositions } of formations) {
+      const positionsLeftToRight = withGoalkeeper(outfieldPositions)
+      positionsLeftToRight.forEach((position, playerIndex) => {
+        expect(positions[position].yCoordinates[phase]).toBeGreaterThan(0)
+        expect(allowedRoles(positionsLeftToRight, playerIndex, phase).length).toBeGreaterThan(0)
       })
     }
   })
 
   it('offers only the roles of the player’s position', () => {
-    expect(namesFor(['GK'], 0, 'inPossession')).toEqual([
-      'Goalkeeper',
-      'Ball-Playing Goalkeeper',
-      'No-Nonsense Goalkeeper',
-    ])
+    expect(namesFor(['GK'], 0, 'inPossession')).toEqual(['Goalkeeper', 'Ball-Playing Goalkeeper', 'No-Nonsense Goalkeeper'])
     expect(namesFor(['DM'], 0, 'outOfPossession')).toContain('Pressing Defensive Midfielder')
     expect(namesFor(['MC'], 0, 'outOfPossession')).not.toContain('Pressing Defensive Midfielder')
   })
@@ -45,10 +42,10 @@ describe('roles', () => {
     outOfPossession: ['Wide Centre-Back', 'Covering Wide Centre-Back', 'Stopping Wide Centre-Back'],
   }
 
-  function centreBacksOfferedWideRoles(teamPositions: PositionId[], phase: Phase): boolean[] {
-    return teamPositions.flatMap((position, playerIndex) => {
+  function centreBacksOfferedWideRoles(positionsLeftToRight: PositionId[], phase: Phase): boolean[] {
+    return positionsLeftToRight.flatMap((position, playerIndex) => {
       if (position !== 'DC') return []
-      const names = namesFor(teamPositions, playerIndex, phase)
+      const names = namesFor(positionsLeftToRight, playerIndex, phase)
       return [wideCentreBackRoles[phase].every((role) => names.includes(role))]
     })
   }
@@ -59,8 +56,8 @@ describe('roles', () => {
       ['a back four', ['DL', 'DC', 'DC', 'DR'], [false, false]],
       ['a back three', ['DC', 'DC', 'DC'], [true, false, true]],
       ['a back five', ['WBL', 'DC', 'DC', 'DC', 'WBR'], [true, false, true]],
-    ] satisfies [string, PositionId[], boolean[]][])('in %s', (_, teamPositions, expected) => {
-      expect(centreBacksOfferedWideRoles(teamPositions, phase)).toEqual(expected)
+    ] satisfies [string, PositionId[], boolean[]][])('in %s', (_, positionsLeftToRight, expected) => {
+      expect(centreBacksOfferedWideRoles(positionsLeftToRight, phase)).toEqual(expected)
     })
 
     it('are not offered to the middle centre back', () => {
@@ -73,6 +70,6 @@ describe('roles', () => {
   })
 
   it('refuses a player who is not in the team', () => {
-    expect(() => rolesFor(['GK'], 1, 'inPossession')).toThrow(RangeError)
+    expect(() => allowedRoles(['GK'], 1, 'inPossession')).toThrow(RangeError)
   })
 })

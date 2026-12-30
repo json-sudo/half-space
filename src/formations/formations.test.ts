@@ -6,8 +6,8 @@ const normalFormations = formations.filter((formation) => formation.names.normal
 const fmNames = formations.map((formation) => formation.names.fm)
 const normalNames = normalFormations.map((formation) => formation.names.normal!)
 
-function countOf(ids: PositionId[], wanted: PositionId): number {
-  return ids.filter((id) => id === wanted).length
+function countOf(outfieldPositions: PositionId[], wanted: PositionId): number {
+  return outfieldPositions.filter((id) => id === wanted).length
 }
 
 describe('formations', () => {
@@ -20,15 +20,15 @@ describe('formations', () => {
 
   it('has 10 outfield players in every formation', () => {
     for (const formation of formations) {
-      expect(formation.positions).toHaveLength(10)
-      expect(formation.positions).not.toContain('GK')
+      expect(formation.outfieldPositions).toHaveLength(10)
+      expect(formation.outfieldPositions).not.toContain('GK')
     }
   })
 
   it('shares positions only between 5-2-2-1 and 3-4-3 narrow', () => {
     const namesByShape = new Map<string, string[]>()
     for (const formation of formations) {
-      const shape = formation.positions.toSorted().join()
+      const shape = formation.outfieldPositions.toSorted().join()
       namesByShape.set(shape, [...(namesByShape.get(shape) ?? []), formation.names.fm])
     }
 
@@ -38,23 +38,18 @@ describe('formations', () => {
   })
 
   it('calls 3-4-3 narrow 3-4-2-1 in Normal mode, and every other formation by one name', () => {
-    const renamed = normalFormations
-      .filter((formation) => formation.names.normal !== formation.names.fm)
-      .map((formation) => formation.names)
+    const renamed = normalFormations.filter((formation) => formation.names.normal !== formation.names.fm).map((formation) => formation.names)
 
     expect(renamed).toEqual([{ fm: '3-4-3 narrow', normal: '3-4-2-1' }])
   })
 
   it('uses wing backs and no full backs with 5 defenders', () => {
-    const backFives = formations.filter(
-      (formation) =>
-        formation.positions.filter((id) => positions[id].line === 'defence').length === 5,
-    )
+    const backFives = formations.filter((formation) => formation.outfieldPositions.filter((id) => positions[id].line === 'defence').length === 5)
 
     expect(backFives.length).toBeGreaterThan(0)
-    for (const { positions: ids } of backFives) {
-      expect([countOf(ids, 'WBL'), countOf(ids, 'WBR')]).toEqual([1, 1])
-      expect([countOf(ids, 'DL'), countOf(ids, 'DR')]).toEqual([0, 0])
+    for (const { outfieldPositions } of backFives) {
+      expect([countOf(outfieldPositions, 'WBL'), countOf(outfieldPositions, 'WBR')]).toEqual([1, 1])
+      expect([countOf(outfieldPositions, 'DL'), countOf(outfieldPositions, 'DR')]).toEqual([0, 0])
     }
   })
 

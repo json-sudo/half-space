@@ -1,2 +1,2 @@
-export const normalMode = { href: '/', pattern: /^\/$/ }
-export const fmMode = { href: '/fm', pattern: /^\/fm\/?$/ }
+export const normalModeAddress = { href: '/', pattern: /^\/$/ }
+export const fmModeAddress = { href: '/fm', pattern: /^\/fm\/?$/ }

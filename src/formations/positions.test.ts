@@ -1,25 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { positions } from './data'
-import type { Phase, PositionId } from './schemas'
+import { phaseSchema, type PositionId } from './schemas'
 
-const everyPosition: PositionId[] = [
-  'GK',
-  'DL',
-  'DC',
-  'DR',
-  'WBL',
-  'WBR',
-  'DM',
-  'ML',
-  'MC',
-  'MR',
-  'AML',
-  'AMC',
-  'AMR',
-  'ST',
-]
+const everyPosition: PositionId[] = ['GK', 'DL', 'DC', 'DR', 'WBL', 'WBR', 'DM', 'ML', 'MC', 'MR', 'AML', 'AMC', 'AMR', 'ST']
 
-const phases: Phase[] = ['inPossession', 'outOfPossession']
+const phases = phaseSchema.options
 
 describe('positions', () => {
   it('holds the 14 FM positions', () => {
@@ -55,12 +40,12 @@ describe('positions', () => {
     expect(everyPosition.filter((id) => positions[id].line === line)).toEqual(ids)
   })
 
-  it.each(phases)('raises heights from goalkeeper to defensive midfielder %s', (phase) => {
+  it.each(phases)('raises y coordinates from goalkeeper to defensive midfielder %s', (phase) => {
     const backToFront = (['GK', 'DC', 'DL', 'WBL', 'DM'] as const).map((id) => {
-      const { heights } = positions[id]
-      const usual = heights[phase]
-      const other = phase === 'outOfPossession' ? heights.outOfPossessionException : undefined
-      return { lowest: Math.min(usual, other ?? usual), highest: Math.max(usual, other ?? usual) }
+      const { yCoordinates } = positions[id]
+      const usual = yCoordinates[phase]
+      const alternative = phase === 'outOfPossession' ? yCoordinates.outOfPossessionAlternative : undefined
+      return { lowest: Math.min(usual, alternative ?? usual), highest: Math.max(usual, alternative ?? usual) }
     })
 
     backToFront.slice(1).forEach((further, index) => {

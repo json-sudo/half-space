@@ -4,329 +4,329 @@
       "fm": "4-3-3",
       "normal": "4-3-3"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "AML", "AMR", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "AML", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "4-3-3 (2 DM)"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "MC", "AML", "AMR", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "MC", "AML", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "4-3-3 narrow"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "ST", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "ST", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-3-3 (3 MC) narrow"
     },
-    "positions": ["DL", "DC", "DC", "DR", "MC", "MC", "MC", "ST", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "MC", "MC", "MC", "ST", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-2-3-1",
       "normal": "4-2-3-1"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "AML", "AMC", "AMR", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "AML", "AMC", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "4-2-3-1 narrow"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "AMC", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "AMC", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-2-3-1 (2 MC) narrow"
     },
-    "positions": ["DL", "DC", "DC", "DR", "MC", "MC", "AMC", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "MC", "MC", "AMC", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-2-3-1 (2 MC)"
     },
-    "positions": ["DL", "DC", "DC", "DR", "MC", "MC", "AML", "AMC", "AMR", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "MC", "MC", "AML", "AMC", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "4-2-3-1-0"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "ML", "MC", "MR", "AMC"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "ML", "MC", "MR", "AMC"]
   },
   {
     "names": {
       "fm": "4-2-4-0"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "AML", "AMC", "AMC", "AMR"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "AML", "AMC", "AMC", "AMR"]
   },
   {
     "names": {
       "fm": "4-1-4-1",
       "normal": "4-1-4-1"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "ML", "MC", "MC", "MR", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "ML", "MC", "MC", "MR", "ST"]
   },
   {
     "names": {
       "fm": "4-1-3-2 narrow"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "MC", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "MC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-1-3-2"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "ML", "MC", "MR", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "ML", "MC", "MR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-1-3-1-1"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "MC", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "MC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-2-2-2",
       "normal": "4-2-2-2"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "AMC", "AMC", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "AMC", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-4-2 (2 DM)"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "ML", "MR", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "ML", "MR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-2-4",
       "normal": "4-2-4"
     },
-    "positions": ["DL", "DC", "DC", "DR", "MC", "MC", "AML", "AMR", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "MC", "MC", "AML", "AMR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-2-4 (2 DM)"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "AML", "AMR", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "AML", "AMR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-3-1-2",
       "normal": "4-3-1-2"
     },
-    "positions": ["DL", "DC", "DC", "DR", "MC", "MC", "MC", "AMC", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "MC", "MC", "MC", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-3-2-1",
       "normal": "4-3-2-1"
     },
-    "positions": ["DL", "DC", "DC", "DR", "MC", "MC", "MC", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "MC", "MC", "MC", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-3-2-1 (1 DM)"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-4-1-1",
       "normal": "4-4-1-1"
     },
-    "positions": ["DL", "DC", "DC", "DR", "ML", "MC", "MC", "MR", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "ML", "MC", "MC", "MR", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-4-1-1 (2 DM)"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "DM", "ML", "MR", "AMC", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "DM", "ML", "MR", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "4-4-2",
       "normal": "4-4-2"
     },
-    "positions": ["DL", "DC", "DC", "DR", "ML", "MC", "MC", "MR", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "ML", "MC", "MC", "MR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-4-2 diamond",
       "normal": "4-4-2 diamond"
     },
-    "positions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "AMC", "ST", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "DM", "MC", "MC", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "4-5-1",
       "normal": "4-5-1"
     },
-    "positions": ["DL", "DC", "DC", "DR", "ML", "MC", "MC", "MC", "MR", "ST"]
+    "outfieldPositions": ["DL", "DC", "DC", "DR", "ML", "MC", "MC", "MC", "MR", "ST"]
   },
   {
     "names": {
       "fm": "3-4-3 (2 MC)"
     },
-    "positions": ["DC", "DC", "DC", "ML", "MC", "MC", "MR", "AML", "AMR", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "ML", "MC", "MC", "MR", "AML", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "3-4-3",
       "normal": "3-4-3"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AML", "AMR", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AML", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "3-2-4-1"
     },
-    "positions": ["DC", "DC", "DC", "DM", "DM", "AML", "AMC", "AMC", "AMR", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "DM", "DM", "AML", "AMC", "AMC", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "3-4-1-2",
       "normal": "3-4-1-2"
     },
-    "positions": ["DC", "DC", "DC", "ML", "MC", "MC", "MR", "AMC", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "ML", "MC", "MC", "MR", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "3-4-2-1 (2 MC)"
     },
-    "positions": ["DC", "DC", "DC", "ML", "MC", "MC", "MR", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "ML", "MC", "MC", "MR", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "3-4-3 narrow",
       "normal": "3-4-2-1"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "3-5-2",
       "normal": "3-5-2"
     },
-    "positions": ["DC", "DC", "DC", "ML", "MC", "MC", "MC", "MR", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "ML", "MC", "MC", "MC", "MR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "3-1-4-2"
     },
-    "positions": ["DC", "DC", "DC", "DM", "ML", "MC", "MC", "MR", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "DM", "ML", "MC", "MC", "MR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "3-2-3-2"
     },
-    "positions": ["DC", "DC", "DC", "DM", "DM", "ML", "MC", "MR", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "DM", "DM", "ML", "MC", "MR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "3-1-3-1-2"
     },
-    "positions": ["DC", "DC", "DC", "DM", "ML", "MC", "MR", "AMC", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "DM", "ML", "MC", "MR", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "3-2-5"
     },
-    "positions": ["DC", "DC", "DC", "MC", "MC", "AML", "AMR", "ST", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "MC", "MC", "AML", "AMR", "ST", "ST", "ST"]
   },
   {
     "names": {
       "fm": "3-3-4"
     },
-    "positions": ["DC", "DC", "DC", "MC", "MC", "MC", "AML", "AMR", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "DC", "MC", "MC", "MC", "AML", "AMR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "2-3-5"
     },
-    "positions": ["DC", "DC", "MC", "MC", "MC", "AML", "AMR", "ST", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "MC", "MC", "MC", "AML", "AMR", "ST", "ST", "ST"]
   },
   {
     "names": {
       "fm": "2-4-4"
     },
-    "positions": ["DC", "DC", "ML", "MC", "MC", "MR", "AML", "AMR", "ST", "ST"]
+    "outfieldPositions": ["DC", "DC", "ML", "MC", "MC", "MR", "AML", "AMR", "ST", "ST"]
   },
   {
     "names": {
       "fm": "5-3-2",
       "normal": "5-3-2"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "MC", "ST", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "MC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "5-1-2-2"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "MC", "MC", "ST", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "MC", "MC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "5-2-1-2"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "AMC", "ST", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "5-2-1-2 (2 DM)"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AMC", "ST", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AMC", "ST", "ST"]
   },
   {
     "names": {
       "fm": "5-2-2-1",
       "normal": "5-2-2-1"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AMC", "AMC", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "AMC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "5-1-3-1"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "MC", "MC", "MC", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "MC", "MC", "MC", "ST"]
   },
   {
     "names": {
       "fm": "5-2-3 narrow"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "ST", "ST", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "ST", "ST", "ST"]
   },
   {
     "names": {
       "fm": "5-2-3"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "AML", "AMR", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "MC", "MC", "AML", "AMR", "ST"]
   },
   {
     "names": {
       "fm": "5-4-1",
       "normal": "5-4-1"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "ML", "MC", "MC", "MR", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "ML", "MC", "MC", "MR", "ST"]
   },
   {
     "names": {
       "fm": "5-4-1 (2 DM)"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "ML", "MR", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "ML", "MR", "ST"]
   },
   {
     "names": {
       "fm": "5-4-1 diamond"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "MC", "MC", "AMC", "ST"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "MC", "MC", "AMC", "ST"]
   },
   {
     "names": {
       "fm": "5-4-1-0"
     },
-    "positions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "ML", "MR", "AMC"]
+    "outfieldPositions": ["WBL", "DC", "DC", "DC", "WBR", "DM", "DM", "ML", "MR", "AMC"]
   }
 ]

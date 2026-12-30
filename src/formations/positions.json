@@ -5,11 +5,11 @@
       "fm": "GK"
     },
     "line": "defence",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 9,
       "outOfPossession": 9
     },
-    "widths": {
+    "xCoordinates": {
       "1": [50]
     }
   },
@@ -19,11 +19,11 @@
       "fm": "DL"
     },
     "line": "defence",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 31,
       "outOfPossession": 29
     },
-    "widths": {
+    "xCoordinates": {
       "1": [17]
     }
   },
@@ -33,12 +33,12 @@
       "fm": "DC"
     },
     "line": "defence",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 27,
       "outOfPossession": 24,
-      "outOfPossessionException": 22
+      "outOfPossessionAlternative": 22
     },
-    "widths": {
+    "xCoordinates": {
       "1": [50],
       "2": [37, 63],
       "3": [31, 50, 70]
@@ -50,11 +50,11 @@
       "fm": "DR"
     },
     "line": "defence",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 31,
       "outOfPossession": 29
     },
-    "widths": {
+    "xCoordinates": {
       "1": [83]
     }
   },
@@ -64,11 +64,11 @@
       "fm": "WBL"
     },
     "line": "defence",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 36,
       "outOfPossession": 32
     },
-    "widths": {
+    "xCoordinates": {
       "1": [17]
     }
   },
@@ -78,11 +78,11 @@
       "fm": "WBR"
     },
     "line": "defence",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 36,
       "outOfPossession": 32
     },
-    "widths": {
+    "xCoordinates": {
       "1": [83]
     }
   },
@@ -92,12 +92,12 @@
       "fm": "DM"
     },
     "line": "midfield",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 44,
       "outOfPossession": 40,
-      "outOfPossessionException": 42
+      "outOfPossessionAlternative": 42
     },
-    "widths": {
+    "xCoordinates": {
       "1": [50],
       "2": [37, 63],
       "3": [31, 50, 70]
@@ -109,11 +109,11 @@
       "fm": "ML"
     },
     "line": "midfield",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 62,
       "outOfPossession": 60
     },
-    "widths": {
+    "xCoordinates": {
       "1": [17]
     }
   },
@@ -123,11 +123,11 @@
       "fm": "MC"
     },
     "line": "midfield",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 56,
       "outOfPossession": 54
     },
-    "widths": {
+    "xCoordinates": {
       "1": [50],
       "2": [37, 63],
       "3": [31, 50, 70]
@@ -139,11 +139,11 @@
       "fm": "MR"
     },
     "line": "midfield",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 62,
       "outOfPossession": 60
     },
-    "widths": {
+    "xCoordinates": {
       "1": [83]
     }
   },
@@ -153,11 +153,11 @@
       "fm": "AML"
     },
     "line": "attack",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 71,
       "outOfPossession": 66
     },
-    "widths": {
+    "xCoordinates": {
       "1": [17]
     }
   },
@@ -167,12 +167,12 @@
       "fm": "AMC"
     },
     "line": "attack",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 68,
       "outOfPossession": 66,
-      "outOfPossessionException": 64
+      "outOfPossessionAlternative": 64
     },
-    "widths": {
+    "xCoordinates": {
       "1": [50],
       "2": [37, 63],
       "3": [31, 50, 70]
@@ -184,11 +184,11 @@
       "fm": "AMR"
     },
     "line": "attack",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 71,
       "outOfPossession": 66
     },
-    "widths": {
+    "xCoordinates": {
       "1": [83]
     }
   },
@@ -198,11 +198,11 @@
       "fm": "ST"
     },
     "line": "attack",
-    "heights": {
+    "yCoordinates": {
       "inPossession": 81,
       "outOfPossession": 77
     },
-    "widths": {
+    "xCoordinates": {
       "1": [50],
       "2": [37, 63],
       "3": [31, 50, 70]

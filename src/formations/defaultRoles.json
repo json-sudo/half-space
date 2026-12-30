@@ -31,17 +31,17 @@
     "AMR": "Winger",
     "ST": "Centre Forward"
   },
-  "sharedInPossession": {
+  "inPossessionWhenShared": {
     "DM": {
-      "side": "left",
+      "oddOneOut": "leftmost",
       "role": "Deep-Lying Playmaker"
     },
     "MC": {
-      "side": "left",
+      "oddOneOut": "leftmost",
       "role": "Attacking Midfielder"
     },
     "ST": {
-      "side": "right",
+      "oddOneOut": "rightmost",
       "role": "Deep-Lying Forward"
     }
   }
