@@ -1,16 +1,29 @@
 import { describe, expect, it } from 'vitest'
 import { formations, positions } from './data'
+import { getFormationsForMode } from './formationsForMode'
 import type { PositionId } from './schemas'
 
-const normalFormations = formations.filter((formation) => formation.names.normal !== undefined)
-const fmNames = formations.map((formation) => formation.names.fm)
-const normalNames = normalFormations.map((formation) => formation.names.normal!)
+const fmFormations = getFormationsForMode('fm')
+const normalFormations = getFormationsForMode('normal')
+const fmNames = fmFormations.map((formation) => formation.name)
+const normalNames = normalFormations.map((formation) => formation.name)
 
 function countOf(outfieldPositions: PositionId[], wanted: PositionId): number {
   return outfieldPositions.filter((id) => id === wanted).length
 }
 
+function idFor(fmName: string): string {
+  return fmName.toLowerCase().replaceAll(/[()]/g, '').replaceAll(' ', '-')
+}
+
 describe('formations', () => {
+  it('gives every formation a unique id made from its FM mode name', () => {
+    expect(new Set(formations.map((formation) => formation.id)).size).toBe(52)
+    for (const { id, names } of formations) {
+      expect(id).toBe(idFor(names.fm))
+    }
+  })
+
   it('offers 52 in FM mode and 18 in Normal mode', () => {
     expect(new Set(fmNames).size).toBe(52)
     expect(fmNames).toHaveLength(52)
@@ -38,7 +51,11 @@ describe('formations', () => {
   })
 
   it('calls 3-4-3 narrow 3-4-2-1 in Normal mode, and every other formation by one name', () => {
-    const renamed = normalFormations.filter((formation) => formation.names.normal !== formation.names.fm).map((formation) => formation.names)
+    const fmNameById = new Map(fmFormations.map(({ id, name }) => [id, name]))
+
+    const renamed = normalFormations
+      .filter(({ id, name }) => name !== fmNameById.get(id))
+      .map(({ id, name }) => ({ fm: fmNameById.get(id), normal: name }))
 
     expect(renamed).toEqual([{ fm: '3-4-3 narrow', normal: '3-4-2-1' }])
   })

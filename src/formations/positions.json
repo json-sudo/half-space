@@ -35,8 +35,7 @@
     "line": "defence",
     "yCoordinates": {
       "inPossession": 27,
-      "outOfPossession": 24,
-      "outOfPossessionAlternative": 22
+      "outOfPossession": 24
     },
     "xCoordinates": {
       "1": [50],
@@ -94,8 +93,7 @@
     "line": "midfield",
     "yCoordinates": {
       "inPossession": 44,
-      "outOfPossession": 40,
-      "outOfPossessionAlternative": 42
+      "outOfPossession": 40
     },
     "xCoordinates": {
       "1": [50],
@@ -169,8 +167,7 @@
     "line": "attack",
     "yCoordinates": {
       "inPossession": 68,
-      "outOfPossession": 66,
-      "outOfPossessionAlternative": 64
+      "outOfPossession": 66
     },
     "xCoordinates": {
       "1": [50],

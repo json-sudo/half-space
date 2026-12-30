@@ -41,15 +41,10 @@ describe('positions', () => {
   })
 
   it.each(phases)('raises y coordinates from goalkeeper to defensive midfielder %s', (phase) => {
-    const backToFront = (['GK', 'DC', 'DL', 'WBL', 'DM'] as const).map((id) => {
-      const { yCoordinates } = positions[id]
-      const usual = yCoordinates[phase]
-      const alternative = phase === 'outOfPossession' ? yCoordinates.outOfPossessionAlternative : undefined
-      return { lowest: Math.min(usual, alternative ?? usual), highest: Math.max(usual, alternative ?? usual) }
-    })
+    const backToFront = (['GK', 'DC', 'DL', 'WBL', 'DM'] as const).map((id) => positions[id].yCoordinates[phase])
 
     backToFront.slice(1).forEach((further, index) => {
-      expect(further.lowest).toBeGreaterThan(backToFront[index]!.highest)
+      expect(further).toBeGreaterThan(backToFront[index]!)
     })
   })
 })

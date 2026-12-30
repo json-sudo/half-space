@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { CrashBoundary } from './CrashBoundary'
-import type { Page } from './pageTitle'
+import type { ModePage } from './pages'
 import { usePageTitle } from './usePageTitle'
 
-export function ModeScreen({ page, children }: { page: Page; children: ReactNode }) {
-  usePageTitle(page)
+export function ModeScreen({ page, children }: { page: ModePage; children: ReactNode }) {
+  usePageTitle(page.name)
 
   return <CrashBoundary>{children}</CrashBoundary>
 }

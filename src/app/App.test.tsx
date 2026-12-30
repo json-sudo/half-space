@@ -26,6 +26,7 @@ function openAt(path: string) {
 
 beforeEach(() => {
   fmModeMock.isBroken = false
+  document.title = ''
 })
 
 it.each([
@@ -37,6 +38,7 @@ it.each([
   openAt(path)
 
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading)
+  expect(document.title).toBe(`${heading} - half-space`)
 })
 
 describe('when a mode crashes', () => {

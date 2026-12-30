@@ -4,7 +4,18 @@
   "rules": {
     "typescript/no-explicit-any": "error",
     "react/react-in-jsx-scope": "off",
-    "import/no-unassigned-import": "off"
+    "import/no-unassigned-import": "off",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/formations/data", "**/formations/data.*"],
+            "message": "Use the functions in src/formations, not its raw data."
+          }
+        ]
+      }
+    ]
   },
   "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results"],
   "overrides": [
@@ -39,6 +50,10 @@
                   "**/app/**"
                 ],
                 "message": "plan and movement must not depend on React or on anything that draws (F25)."
+              },
+              {
+                "group": ["**/formations/data", "**/formations/data.*"],
+                "message": "Use the functions in src/formations, not its raw data."
               }
             ]
           }

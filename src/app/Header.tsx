@@ -1,13 +1,13 @@
 import { Link, useRoute } from 'wouter'
-import { fmModeAddress, normalModeAddress } from './addresses'
 import styles from './Header.module.scss'
+import { fmModePage, type ModePage, normalModePage } from './pages'
 
-function ModeLink({ address, name }: { address: typeof normalModeAddress; name: string }) {
-  const [isCurrent] = useRoute(address.pattern)
+function ModeLink({ page }: { page: ModePage }) {
+  const [isCurrent] = useRoute(page.pattern)
 
   return (
-    <Link href={address.href} className={styles['link']} aria-current={isCurrent ? 'page' : undefined}>
-      {name}
+    <Link href={page.href} className={styles['link']} aria-current={isCurrent ? 'page' : undefined}>
+      {page.name}
     </Link>
   )
 }
@@ -17,8 +17,8 @@ export function Header() {
     <header className={styles['header']}>
       <span className={styles['brand']}>half-space</span>
       <nav className={styles['modes']} aria-label="Modes">
-        <ModeLink address={normalModeAddress} name="Normal mode" />
-        <ModeLink address={fmModeAddress} name="FM mode" />
+        <ModeLink page={normalModePage} />
+        <ModeLink page={fmModePage} />
       </nav>
     </header>
   )

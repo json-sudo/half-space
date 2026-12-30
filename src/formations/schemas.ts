@@ -12,7 +12,6 @@ const positionSchema = z.strictObject({
   yCoordinates: z.strictObject({
     inPossession: percentage,
     outOfPossession: percentage,
-    outOfPossessionAlternative: percentage.optional(),
   }),
   xCoordinates: z.strictObject({
     1: z.tuple([percentage]),
@@ -24,6 +23,7 @@ const positionSchema = z.strictObject({
 export const positionsSchema = z.record(positionIdSchema, positionSchema)
 
 const formationSchema = z.strictObject({
+  id: z.string().min(1),
   names: z.strictObject({ fm: z.string().min(1), normal: z.string().min(1).optional() }),
   outfieldPositions: z.array(positionIdSchema.exclude(['GK'])).length(10),
 })
@@ -31,6 +31,7 @@ const formationSchema = z.strictObject({
 export const formationsSchema = z.array(formationSchema)
 
 const roleSchema = z.strictObject({
+  id: z.string().min(1),
   name: z.string().min(1),
   phase: phaseSchema,
   positions: z.array(positionIdSchema).nonempty(),
