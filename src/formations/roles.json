@@ -1,47 +1,55 @@
 [
   {
+    "id": "in-possession-goalkeeper",
     "name": "Goalkeeper",
     "phase": "inPossession",
     "positions": ["GK"],
     "summary": "Stays near goal and passes simply."
   },
   {
+    "id": "in-possession-ball-playing-goalkeeper",
     "name": "Ball-Playing Goalkeeper",
     "phase": "inPossession",
     "positions": ["GK"],
     "summary": "Moves sideways out of goal to offer a pass during build-up."
   },
   {
+    "id": "in-possession-no-nonsense-goalkeeper",
     "name": "No-Nonsense Goalkeeper",
     "phase": "inPossession",
     "positions": ["GK"],
     "summary": "Stays close to goal and takes no risks on the ball."
   },
   {
+    "id": "in-possession-centre-back",
     "name": "Centre-Back",
     "phase": "inPossession",
     "positions": ["DC"],
     "summary": "Holds position. Barely moves up as the ball advances."
   },
   {
+    "id": "in-possession-advanced-centre-back",
     "name": "Advanced Centre-Back",
     "phase": "inPossession",
     "positions": ["DC"],
     "summary": "Starts in the back line, then steps up beside the defensive midfielders."
   },
   {
+    "id": "in-possession-ball-playing-centre-back",
     "name": "Ball-Playing Centre-Back",
     "phase": "inPossession",
     "positions": ["DC"],
     "summary": "Carries the ball forward and plays passes through the lines."
   },
   {
+    "id": "in-possession-no-nonsense-centre-back",
     "name": "No-Nonsense Centre-Back",
     "phase": "inPossession",
     "positions": ["DC"],
     "summary": "Holds position and clears or plays the safe pass under pressure."
   },
   {
+    "id": "in-possession-wide-centre-back",
     "name": "Wide Centre-Back",
     "phase": "inPossession",
     "positions": ["DC"],
@@ -49,6 +57,7 @@
     "summary": "Moves out to the touchline to give width and an easy pass back."
   },
   {
+    "id": "in-possession-overlapping-centre-back",
     "name": "Overlapping Centre-Back",
     "phase": "inPossession",
     "positions": ["DC"],
@@ -56,228 +65,266 @@
     "summary": "Runs outside the players ahead and reaches crossing positions."
   },
   {
+    "id": "in-possession-full-back",
     "name": "Full-Back",
     "phase": "inPossession",
     "positions": ["DL", "DR"],
     "summary": "Stays wide and supports from behind, reaching about halfway."
   },
   {
+    "id": "in-possession-inside-full-back",
     "name": "Inside Full-Back",
     "phase": "inPossession",
     "positions": ["DL", "DR"],
     "summary": "Starts wide, then tucks in to become an extra centre back."
   },
   {
+    "id": "in-possession-wing-back",
     "name": "Wing-Back",
     "phase": "inPossession",
     "positions": ["DL", "DR", "WBL", "WBR"],
     "summary": "Starts level with the defence, then runs forward down the wing."
   },
   {
+    "id": "in-possession-inside-wing-back",
     "name": "Inside Wing-Back",
     "phase": "inPossession",
     "positions": ["DL", "DR", "WBL", "WBR"],
     "summary": "Moves inside beside the defensive midfielders during build-up."
   },
   {
+    "id": "in-possession-playmaking-wing-back",
     "name": "Playmaking Wing-Back",
     "phase": "inPossession",
     "positions": ["DL", "DR", "WBL", "WBR"],
     "summary": "Moves inside like an Inside Wing-Back, but looks to create."
   },
   {
+    "id": "in-possession-advanced-wing-back",
     "name": "Advanced Wing-Back",
     "phase": "inPossession",
     "positions": ["WBL", "WBR"],
     "summary": "Skips the deep build-up and starts high and wide."
   },
   {
+    "id": "in-possession-defensive-midfielder",
     "name": "Defensive Midfielder",
     "phase": "inPossession",
     "positions": ["DM"],
     "summary": "Stays in front of the defence and links play with simple passes."
   },
   {
+    "id": "in-possession-half-back",
     "name": "Half Back",
     "phase": "inPossession",
     "positions": ["DM"],
     "summary": "Drops between the centre backs, or beside them when used on one side."
   },
   {
+    "id": "in-possession-deep-lying-playmaker",
     "name": "Deep-Lying Playmaker",
     "phase": "inPossession",
     "positions": ["DM"],
     "summary": "Stays deep, comes to the ball and starts attacks."
   },
   {
+    "id": "in-possession-box-to-box-midfielder",
     "name": "Box-To-Box Midfielder",
     "phase": "inPossession",
     "positions": ["DM"],
     "summary": "Starts deep, then runs a long way to arrive in the box."
   },
   {
+    "id": "in-possession-box-to-box-playmaker",
     "name": "Box-To-Box Playmaker",
     "phase": "inPossession",
     "positions": ["DM"],
     "summary": "Starts deep, then moves up to create in the final third."
   },
   {
+    "id": "in-possession-central-midfielder",
     "name": "Central Midfielder",
     "phase": "inPossession",
     "positions": ["MC"],
     "summary": "Holds the centre and follows the ball sideways."
   },
   {
+    "id": "in-possession-midfield-playmaker",
     "name": "Midfield Playmaker",
     "phase": "inPossession",
     "positions": ["MC"],
     "summary": "Moves towards the ball to receive and create."
   },
   {
+    "id": "in-possession-wide-central-midfielder",
     "name": "Wide Central Midfielder",
     "phase": "inPossession",
     "positions": ["MC"],
     "summary": "Moves out wide to receive around the press."
   },
   {
+    "id": "in-possession-channel-midfielder",
     "name": "Channel Midfielder",
     "phase": "inPossession",
     "positions": ["MC", "AMC"],
     "summary": "Runs into the half-space behind the defence, inside the winger."
   },
   {
+    "id": "in-possession-attacking-midfielder",
     "name": "Attacking Midfielder",
     "phase": "inPossession",
     "positions": ["MC", "AMC"],
     "summary": "Finds space between the opponent's midfield and defence."
   },
   {
+    "id": "in-possession-advanced-playmaker",
     "name": "Advanced Playmaker",
     "phase": "inPossession",
     "positions": ["MC", "AMC"],
     "summary": "Follows the ball between the lines and looks for the final pass."
   },
   {
+    "id": "in-possession-free-role",
     "name": "Free Role",
     "phase": "inPossession",
     "positions": ["AMC"],
     "summary": "Roams across the pitch to wherever the ball is."
   },
   {
+    "id": "in-possession-second-striker",
     "name": "Second Striker",
     "phase": "inPossession",
     "positions": ["AMC"],
     "summary": "Starts between the lines, then runs beyond into the forward line."
   },
   {
+    "id": "in-possession-wide-midfielder",
     "name": "Wide Midfielder",
     "phase": "inPossession",
     "positions": ["ML", "MR"],
     "summary": "Stays wide and crosses from deeper than a winger."
   },
   {
+    "id": "in-possession-winger",
     "name": "Winger",
     "phase": "inPossession",
     "positions": ["ML", "MR", "AML", "AMR"],
     "summary": "Stays near the touchline all the way to the final third."
   },
   {
+    "id": "in-possession-inside-winger",
     "name": "Inside Winger",
     "phase": "inPossession",
     "positions": ["ML", "MR", "AML", "AMR"],
     "summary": "Moves into the half-space to create."
   },
   {
+    "id": "in-possession-playmaking-winger",
     "name": "Playmaking Winger",
     "phase": "inPossession",
     "positions": ["ML", "MR", "AML", "AMR"],
     "summary": "Starts deep and wide, then drifts inside to create."
   },
   {
+    "id": "in-possession-inside-forward",
     "name": "Inside Forward",
     "phase": "inPossession",
     "positions": ["AML", "AMR"],
     "summary": "Moves into the half-space to run behind the defence and score."
   },
   {
+    "id": "in-possession-wide-forward",
     "name": "Wide Forward",
     "phase": "inPossession",
     "positions": ["AML", "AMR"],
     "summary": "Stays wide in build-up, then runs into the box."
   },
   {
+    "id": "in-possession-centre-forward",
     "name": "Centre Forward",
     "phase": "inPossession",
     "positions": ["ST"],
     "summary": "Leads the line. The focus of the attack."
   },
   {
+    "id": "in-possession-deep-lying-forward",
     "name": "Deep-Lying Forward",
     "phase": "inPossession",
     "positions": ["ST"],
     "summary": "Drops to link midfield and attack."
   },
   {
+    "id": "in-possession-false-nine",
     "name": "False Nine",
     "phase": "inPossession",
     "positions": ["ST"],
     "summary": "Drops between the lines, then arrives late in the box."
   },
   {
+    "id": "in-possession-target-forward",
     "name": "Target Forward",
     "phase": "inPossession",
     "positions": ["ST"],
     "summary": "Holds position as the target for long passes."
   },
   {
+    "id": "in-possession-poacher",
     "name": "Poacher",
     "phase": "inPossession",
     "positions": ["ST"],
     "summary": "Stays on the last defender and runs behind."
   },
   {
+    "id": "in-possession-channel-forward",
     "name": "Channel Forward",
     "phase": "inPossession",
     "positions": ["ST"],
     "summary": "Runs wide of the centre backs and behind the defence."
   },
   {
+    "id": "out-of-possession-goalkeeper",
     "name": "Goalkeeper",
     "phase": "outOfPossession",
     "positions": ["GK"],
     "summary": "Follows the ball across the goal at a middle depth."
   },
   {
+    "id": "out-of-possession-line-holding-goalkeeper",
     "name": "Line-Holding Goalkeeper",
     "phase": "outOfPossession",
     "positions": ["GK"],
     "summary": "Drops back to the goal line."
   },
   {
+    "id": "out-of-possession-sweeper-keeper",
     "name": "Sweeper Keeper",
     "phase": "outOfPossession",
     "positions": ["GK"],
     "summary": "Comes a long way out to clear balls behind the defence."
   },
   {
+    "id": "out-of-possession-centre-back",
     "name": "Centre-Back",
     "phase": "outOfPossession",
     "positions": ["DC"],
     "summary": "Holds the line and moves towards the ball's side."
   },
   {
+    "id": "out-of-possession-covering-centre-back",
     "name": "Covering Centre-Back",
     "phase": "outOfPossession",
     "positions": ["DC"],
     "summary": "Holds, then drops as the ball comes closer."
   },
   {
+    "id": "out-of-possession-stopping-centre-back",
     "name": "Stopping Centre-Back",
     "phase": "outOfPossession",
     "positions": ["DC"],
     "summary": "Steps out of the line to challenge."
   },
   {
+    "id": "out-of-possession-wide-centre-back",
     "name": "Wide Centre-Back",
     "phase": "outOfPossession",
     "positions": ["DC"],
@@ -285,6 +332,7 @@
     "summary": "Covers the wide area behind the wing back."
   },
   {
+    "id": "out-of-possession-covering-wide-centre-back",
     "name": "Covering Wide Centre-Back",
     "phase": "outOfPossession",
     "positions": ["DC"],
@@ -292,6 +340,7 @@
     "summary": "Moves wide, then drops rather than challenging."
   },
   {
+    "id": "out-of-possession-stopping-wide-centre-back",
     "name": "Stopping Wide Centre-Back",
     "phase": "outOfPossession",
     "positions": ["DC"],
@@ -299,180 +348,210 @@
     "summary": "Steps up and out to challenge."
   },
   {
+    "id": "out-of-possession-full-back",
     "name": "Full-Back",
     "phase": "outOfPossession",
     "positions": ["DL", "DR"],
     "summary": "Moves out to meet the ball, then holds."
   },
   {
+    "id": "out-of-possession-holding-full-back",
     "name": "Holding Full-Back",
     "phase": "outOfPossession",
     "positions": ["DL", "DR"],
     "summary": "Stays deep and drops with the ball."
   },
   {
+    "id": "out-of-possession-pressing-full-back",
     "name": "Pressing Full-Back",
     "phase": "outOfPossession",
     "positions": ["DL", "DR"],
     "summary": "Starts high and steps up to press wide players."
   },
   {
+    "id": "out-of-possession-wing-back",
     "name": "Wing-Back",
     "phase": "outOfPossession",
     "positions": ["WBL", "WBR"],
     "summary": "Holds the wide area, stepping out when needed."
   },
   {
+    "id": "out-of-possession-holding-wing-back",
     "name": "Holding Wing-Back",
     "phase": "outOfPossession",
     "positions": ["WBL", "WBR"],
     "summary": "Stays in the back line and drops with the ball."
   },
   {
+    "id": "out-of-possession-pressing-wing-back",
     "name": "Pressing Wing-Back",
     "phase": "outOfPossession",
     "positions": ["WBL", "WBR"],
     "summary": "Runs forward to press wide players."
   },
   {
+    "id": "out-of-possession-defensive-midfielder",
     "name": "Defensive Midfielder",
     "phase": "outOfPossession",
     "positions": ["DM"],
     "summary": "Stays in front of the defence and follows the ball sideways."
   },
   {
+    "id": "out-of-possession-dropping-defensive-midfielder",
     "name": "Dropping Defensive Midfielder",
     "phase": "outOfPossession",
     "positions": ["DM"],
     "summary": "Drops into the back line in the defensive third."
   },
   {
+    "id": "out-of-possession-pressing-defensive-midfielder",
     "name": "Pressing Defensive Midfielder",
     "phase": "outOfPossession",
     "positions": ["DM"],
     "summary": "Starts high and steps up to press."
   },
   {
+    "id": "out-of-possession-screening-defensive-midfielder",
     "name": "Screening Defensive Midfielder",
     "phase": "outOfPossession",
     "positions": ["DM"],
     "summary": "Stays central and blocks passes instead of pressing."
   },
   {
+    "id": "out-of-possession-wide-covering-defensive-midfielder",
     "name": "Wide Covering Defensive Midfielder",
     "phase": "outOfPossession",
     "positions": ["DM"],
     "summary": "Moves out to help the full back."
   },
   {
+    "id": "out-of-possession-central-midfielder",
     "name": "Central Midfielder",
     "phase": "outOfPossession",
     "positions": ["MC"],
     "summary": "Balances pressing with blocking the centre."
   },
   {
+    "id": "out-of-possession-pressing-central-midfielder",
     "name": "Pressing Central Midfielder",
     "phase": "outOfPossession",
     "positions": ["MC"],
     "summary": "Starts high and presses into the final third."
   },
   {
+    "id": "out-of-possession-screening-central-midfielder",
     "name": "Screening Central Midfielder",
     "phase": "outOfPossession",
     "positions": ["MC"],
     "summary": "Keeps position and blocks passes through the centre."
   },
   {
+    "id": "out-of-possession-wide-covering-central-midfielder",
     "name": "Wide Covering Central Midfielder",
     "phase": "outOfPossession",
     "positions": ["MC"],
     "summary": "Moves out to double up on the wide player."
   },
   {
+    "id": "out-of-possession-wide-midfielder",
     "name": "Wide Midfielder",
     "phase": "outOfPossession",
     "positions": ["ML", "MR"],
     "summary": "Balances defending the wing with being ready to counter."
   },
   {
+    "id": "out-of-possession-tracking-wide-midfielder",
     "name": "Tracking Wide Midfielder",
     "phase": "outOfPossession",
     "positions": ["ML", "MR"],
     "summary": "Follows the attack back, as far as the back line."
   },
   {
+    "id": "out-of-possession-wide-outlet-wide-midfielder",
     "name": "Wide Outlet Wide Midfielder",
     "phase": "outOfPossession",
     "positions": ["ML", "MR"],
     "summary": "Stays high and wide for a counter-attack."
   },
   {
+    "id": "out-of-possession-attacking-midfielder",
     "name": "Attacking Midfielder",
     "phase": "outOfPossession",
     "positions": ["AMC"],
     "summary": "Blocks the way to the opponent's deepest midfielders."
   },
   {
+    "id": "out-of-possession-tracking-attacking-midfielder",
     "name": "Tracking Attacking Midfielder",
     "phase": "outOfPossession",
     "positions": ["AMC"],
     "summary": "Follows the attack back into midfield."
   },
   {
+    "id": "out-of-possession-central-outlet-attacking-midfielder",
     "name": "Central Outlet Attacking Midfielder",
     "phase": "outOfPossession",
     "positions": ["AMC"],
     "summary": "Stays central and does not follow the attack back."
   },
   {
+    "id": "out-of-possession-splitting-outlet-attacking-midfielder",
     "name": "Splitting Outlet Attacking Midfielder",
     "phase": "outOfPossession",
     "positions": ["AMC"],
     "summary": "Stays high and drifts wide for a counter-attack."
   },
   {
+    "id": "out-of-possession-winger",
     "name": "Winger",
     "phase": "outOfPossession",
     "positions": ["AML", "AMR"],
     "summary": "Balances pressing high with following back."
   },
   {
+    "id": "out-of-possession-tracking-winger",
     "name": "Tracking Winger",
     "phase": "outOfPossession",
     "positions": ["AML", "AMR"],
     "summary": "Presses, then follows the attack back to the defence."
   },
   {
+    "id": "out-of-possession-inside-outlet-winger",
     "name": "Inside Outlet Winger",
     "phase": "outOfPossession",
     "positions": ["AML", "AMR"],
     "summary": "Stays high and drifts inside for a counter-attack."
   },
   {
+    "id": "out-of-possession-wide-outlet-winger",
     "name": "Wide Outlet Winger",
     "phase": "outOfPossession",
     "positions": ["AML", "AMR"],
     "summary": "Stays wide and is slow to follow back."
   },
   {
+    "id": "out-of-possession-centre-forward",
     "name": "Centre Forward",
     "phase": "outOfPossession",
     "positions": ["ST"],
     "summary": "Moves across to press on the ball's side."
   },
   {
+    "id": "out-of-possession-tracking-centre-forward",
     "name": "Tracking Centre Forward",
     "phase": "outOfPossession",
     "positions": ["ST"],
     "summary": "Drops a long way to help midfield."
   },
   {
+    "id": "out-of-possession-central-outlet-centre-forward",
     "name": "Central Outlet Centre Forward",
     "phase": "outOfPossession",
     "positions": ["ST"],
     "summary": "Stays central as the target for a counter-attack."
   },
   {
+    "id": "out-of-possession-splitting-outlet-centre-forward",
     "name": "Splitting Outlet Centre Forward",
     "phase": "outOfPossession",
     "positions": ["ST"],

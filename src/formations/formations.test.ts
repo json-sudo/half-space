@@ -10,7 +10,18 @@ function countOf(outfieldPositions: PositionId[], wanted: PositionId): number {
   return outfieldPositions.filter((id) => id === wanted).length
 }
 
+function idFor(fmName: string): string {
+  return fmName.toLowerCase().replaceAll(/[()]/g, '').replaceAll(' ', '-')
+}
+
 describe('formations', () => {
+  it('gives every formation a unique id made from its FM mode name', () => {
+    expect(new Set(formations.map((formation) => formation.id)).size).toBe(52)
+    for (const { id, names } of formations) {
+      expect(id).toBe(idFor(names.fm))
+    }
+  })
+
   it('offers 52 in FM mode and 18 in Normal mode', () => {
     expect(new Set(fmNames).size).toBe(52)
     expect(fmNames).toHaveLength(52)

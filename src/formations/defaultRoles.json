@@ -1,48 +1,48 @@
 {
   "inPossession": {
-    "GK": "Goalkeeper",
-    "DL": "Full-Back",
-    "DC": "Centre-Back",
-    "DR": "Full-Back",
-    "WBL": "Wing-Back",
-    "WBR": "Wing-Back",
-    "DM": "Defensive Midfielder",
-    "ML": "Winger",
-    "MC": "Central Midfielder",
-    "MR": "Winger",
-    "AML": "Winger",
-    "AMC": "Attacking Midfielder",
-    "AMR": "Winger",
-    "ST": "Centre Forward"
+    "GK": "in-possession-goalkeeper",
+    "DL": "in-possession-full-back",
+    "DC": "in-possession-centre-back",
+    "DR": "in-possession-full-back",
+    "WBL": "in-possession-wing-back",
+    "WBR": "in-possession-wing-back",
+    "DM": "in-possession-defensive-midfielder",
+    "ML": "in-possession-winger",
+    "MC": "in-possession-central-midfielder",
+    "MR": "in-possession-winger",
+    "AML": "in-possession-winger",
+    "AMC": "in-possession-attacking-midfielder",
+    "AMR": "in-possession-winger",
+    "ST": "in-possession-centre-forward"
   },
   "outOfPossession": {
-    "GK": "Goalkeeper",
-    "DL": "Full-Back",
-    "DC": "Centre-Back",
-    "DR": "Full-Back",
-    "WBL": "Wing-Back",
-    "WBR": "Wing-Back",
-    "DM": "Defensive Midfielder",
-    "ML": "Wide Midfielder",
-    "MC": "Central Midfielder",
-    "MR": "Wide Midfielder",
-    "AML": "Winger",
-    "AMC": "Attacking Midfielder",
-    "AMR": "Winger",
-    "ST": "Centre Forward"
+    "GK": "out-of-possession-goalkeeper",
+    "DL": "out-of-possession-full-back",
+    "DC": "out-of-possession-centre-back",
+    "DR": "out-of-possession-full-back",
+    "WBL": "out-of-possession-wing-back",
+    "WBR": "out-of-possession-wing-back",
+    "DM": "out-of-possession-defensive-midfielder",
+    "ML": "out-of-possession-wide-midfielder",
+    "MC": "out-of-possession-central-midfielder",
+    "MR": "out-of-possession-wide-midfielder",
+    "AML": "out-of-possession-winger",
+    "AMC": "out-of-possession-attacking-midfielder",
+    "AMR": "out-of-possession-winger",
+    "ST": "out-of-possession-centre-forward"
   },
   "inPossessionWhenShared": {
     "DM": {
       "oddOneOut": "leftmost",
-      "role": "Deep-Lying Playmaker"
+      "role": "in-possession-deep-lying-playmaker"
     },
     "MC": {
       "oddOneOut": "leftmost",
-      "role": "Attacking Midfielder"
+      "role": "in-possession-attacking-midfielder"
     },
     "ST": {
       "oddOneOut": "rightmost",
-      "role": "Deep-Lying Forward"
+      "role": "in-possession-deep-lying-forward"
     }
   }
 }
