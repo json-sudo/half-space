@@ -1,25 +1,19 @@
 import { positions } from './data'
-import type { Phase, PositionId } from './schemas'
-import { getPlayerPosition, type PlayerPosition } from './getPlayerPosition'
+import type { Phase } from './schemas'
+import { countPlayersSharingPosition, type PlayerPosition } from './playerPositions'
 
 export type PitchCoordinates = {
   x: number
   y: number
 }
 
-function xCoordinateFor({ position, numOfPlayersInPosition, indexFromLeftInPosition }: PlayerPosition): number {
-  const { xCoordinates } = positions[position]
+export function getStartingCoordinates(teamPositions: readonly PlayerPosition[], player: PlayerPosition, phase: Phase): PitchCoordinates {
+  const numOfPlayersInPosition = countPlayersSharingPosition(teamPositions, player)
+  const { xCoordinates, yCoordinates } = positions[player.position]
   const xCoordinatesByNumOfPlayers = [xCoordinates[1], xCoordinates[2], xCoordinates[3]]
-  const x = xCoordinatesByNumOfPlayers[numOfPlayersInPosition - 1]?.[indexFromLeftInPosition]
+  const x = xCoordinatesByNumOfPlayers[numOfPlayersInPosition - 1]?.[player.indexFromLeft]
   if (x === undefined) {
-    throw new RangeError(`No x coordinate for ${numOfPlayersInPosition} players at ${position}`)
+    throw new RangeError(`No x coordinate for ${numOfPlayersInPosition} players at ${player.position}`)
   }
-  return x
-}
-
-export function startingCoordinates(positionsLeftToRight: readonly PositionId[], phase: Phase): PitchCoordinates[] {
-  return positionsLeftToRight.map((_, playerIndex) => {
-    const playerPosition = getPlayerPosition(positionsLeftToRight, playerIndex)
-    return { x: xCoordinateFor(playerPosition), y: positions[playerPosition.position].yCoordinates[phase] }
-  })
+  return { x, y: yCoordinates[phase] }
 }

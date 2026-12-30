@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { formations } from './data'
 import { phaseSchema, type Phase, type PositionId } from './schemas'
-import { startingCoordinates } from './startingCoordinates'
-import { withGoalkeeper } from './testHelpers'
+import { getFormationPositions, type PlayerPosition } from './playerPositions'
+import { getStartingCoordinates } from './startingCoordinates'
 
 const phases = phaseSchema.options
 const backTwo: PositionId[] = ['DC', 'DC']
@@ -10,14 +10,26 @@ const backThree: PositionId[] = ['DC', 'DC', 'DC']
 const backFour: PositionId[] = ['DL', 'DC', 'DC', 'DR']
 const backFive: PositionId[] = ['WBL', 'DC', 'DC', 'DC', 'WBR']
 
+function teamOf(positionsLeftToRight: PositionId[]): PlayerPosition[] {
+  return positionsLeftToRight.map((position, playerIndex) => ({
+    position,
+    indexFromLeft: positionsLeftToRight.slice(0, playerIndex).filter((earlier) => earlier === position).length,
+  }))
+}
+
+function coordinatesOf(positionsLeftToRight: PositionId[], phase: Phase) {
+  const team = teamOf(positionsLeftToRight)
+  return team.map((player) => getStartingCoordinates(team, player, phase))
+}
+
 function yCoordinatesOf(positionsLeftToRight: PositionId[], wanted: PositionId, phase: Phase): number[] {
-  return startingCoordinates(positionsLeftToRight, phase)
+  return coordinatesOf(positionsLeftToRight, phase)
     .filter((_, playerIndex) => positionsLeftToRight[playerIndex] === wanted)
     .map(({ y }) => y)
 }
 
 function xCoordinatesOf(positionsLeftToRight: PositionId[]): number[] {
-  return startingCoordinates(positionsLeftToRight, 'inPossession').map(({ x }) => x)
+  return coordinatesOf(positionsLeftToRight, 'inPossession').map(({ x }) => x)
 }
 
 describe('starting coordinates', () => {
@@ -82,16 +94,31 @@ describe('starting coordinates', () => {
   })
 
   it('refuse more players in one position than have x coordinates', () => {
-    expect(() => startingCoordinates(['MC', 'MC', 'MC', 'MC'], 'inPossession')).toThrow(RangeError)
+    expect(() => coordinatesOf(['MC', 'MC', 'MC', 'MC'], 'inPossession')).toThrow(RangeError)
+  })
+
+  it('refuses a player who is not in the team', () => {
+    expect(() => getStartingCoordinates(teamOf(['MC']), { position: 'MC', indexFromLeft: 1 }, 'inPossession')).toThrow(RangeError)
   })
 
   it.each(phases)('never share coordinates in any formation %s', (phase) => {
-    for (const { outfieldPositions } of formations) {
-      const coordinates = startingCoordinates(withGoalkeeper(outfieldPositions), phase)
+    for (const { id } of formations) {
+      const team = getFormationPositions(id, { hasGoalkeeper: true })
+      const coordinates = team.map((player) => getStartingCoordinates(team, player, phase))
       const distinct = new Set(coordinates.map(({ x, y }) => `${x},${y}`))
 
-      expect(coordinates).toHaveLength(11)
       expect(distinct.size).toBe(11)
+    }
+  })
+
+  it.each(phases)('stay the same whatever order the team is listed in %s', (phase) => {
+    for (const { id } of formations) {
+      const team = getFormationPositions(id, { hasGoalkeeper: true })
+      const reordered = team.toReversed()
+
+      for (const player of team) {
+        expect(getStartingCoordinates(reordered, player, phase)).toEqual(getStartingCoordinates(team, player, phase))
+      }
     }
   })
 })
