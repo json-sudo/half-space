@@ -65,7 +65,7 @@ describe('players sharing a position', () => {
 
   it.each([
     ['a position nobody has', { position: 'AMC', indexFromLeft: 0 }],
-    ['a place further right than anyone', { position: 'MC', indexFromLeft: 2 }],
+    ['a position further right than anyone', { position: 'MC', indexFromLeft: 2 }],
   ] satisfies [string, PlayerPosition][])('refuses %s', (_, player) => {
     expect(() => countPlayersSharingPosition(outfield433, player)).toThrow(RangeError)
   })

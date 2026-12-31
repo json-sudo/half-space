@@ -4,9 +4,9 @@ import { getFormationsForMode } from './formationsForMode'
 import type { PositionId } from './schemas'
 
 const fmFormations = getFormationsForMode('fm')
-const normalFormations = getFormationsForMode('normal')
+const normalModeFormations = getFormationsForMode('normal')
 const fmNames = fmFormations.map((formation) => formation.name)
-const normalNames = normalFormations.map((formation) => formation.name)
+const normalModeNames = normalModeFormations.map((formation) => formation.name)
 
 function countOf(outfieldPositions: PositionId[], wanted: PositionId): number {
   return outfieldPositions.filter((id) => id === wanted).length
@@ -27,8 +27,8 @@ describe('formations', () => {
   it('offers 52 in FM mode and 18 in Normal mode', () => {
     expect(new Set(fmNames).size).toBe(52)
     expect(fmNames).toHaveLength(52)
-    expect(new Set(normalNames).size).toBe(18)
-    expect(normalNames).toHaveLength(18)
+    expect(new Set(normalModeNames).size).toBe(18)
+    expect(normalModeNames).toHaveLength(18)
   })
 
   it('has 10 outfield players in every formation', () => {
@@ -53,7 +53,7 @@ describe('formations', () => {
   it('calls 3-4-3 narrow 3-4-2-1 in Normal mode, and every other formation by one name', () => {
     const fmNameById = new Map(fmFormations.map(({ id, name }) => [id, name]))
 
-    const renamed = normalFormations
+    const renamed = normalModeFormations
       .filter(({ id, name }) => name !== fmNameById.get(id))
       .map(({ id, name }) => ({ fm: fmNameById.get(id), normal: name }))
 
@@ -71,14 +71,14 @@ describe('formations', () => {
   })
 
   it('never shows "wide" or an FM27 internal name', () => {
-    for (const name of [...fmNames, ...normalNames]) {
+    for (const name of [...fmNames, ...normalModeNames]) {
       expect(name).not.toMatch(/wide|asymmetric|\d{3}/i)
     }
   })
 
   it('shows "narrow" in FM mode only', () => {
     expect(fmNames.some((name) => name.endsWith(' narrow'))).toBe(true)
-    for (const name of normalNames) {
+    for (const name of normalModeNames) {
       expect(name).not.toMatch(/narrow/i)
     }
   })
