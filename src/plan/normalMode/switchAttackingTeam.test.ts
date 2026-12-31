@@ -178,6 +178,14 @@ describe('a swap', () => {
     expect(plan.myTeam.starters.every(({ isMovedByUser }) => !isMovedByUser)).toBe(true)
   })
 
+  it('keeps hand-built spots exactly, even ones that turning twice would change', () => {
+    const before = choose(buildByHand(newPlan(), 'myTeam', { left: 4.3, right: 95.3 }), 'opponent', '4-4-2')
+
+    const plan = switchAttack(before)
+
+    expect(listSpots(plan.opponent.starters)).toEqual(listSpots(before.myTeam.starters))
+  })
+
   it('keeps each player on their own left or right', () => {
     const before = planWith(true, true)
 

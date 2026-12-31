@@ -10,11 +10,8 @@ import { getOtherTeamId, getSide, listPlayerIds, sendToBench, standAt, updateTea
 
 function assignStarters(team: NormalModeTeam, formationId: string, side: Side): NormalModePlayer[] {
   const outfield = getOutfieldCoordinates(formationId, side)
-  const assigned = assignPositions(listPlayersToAssign(team, side), outfield)
 
-  return team.starters.flatMap((player, playerIndex) =>
-    outfield.filter((_, targetIndex) => targetIndex === assigned[playerIndex]).map((target) => standAt(player, target)),
-  )
+  return assignPositions(listPlayersToAssign(team, side), outfield).map(({ player, target }) => standAt(player, target))
 }
 
 function standInFormation(plan: NormalModePlan, { teamId, formationId }: { teamId: TeamId; formationId: string }): NormalModeTeam {
