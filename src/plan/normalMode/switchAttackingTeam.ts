@@ -21,13 +21,12 @@ function listTargets(source: NormalModeTeam, sourceSide: Side): readonly Target[
 }
 
 function takeOverStarters(team: NormalModeTeam, targets: readonly Target[], side: Side): NormalModePlayer[] {
-  // The two teams face opposite ways, so turning the targets measures each team from its own side
-  const turnedTargets = targets.map((target) => ({ ...target, coordinates: moveToOtherEnd(target.coordinates) }))
-  const assigned = assignPositions(listPlayersToAssign(team, side), turnedTargets)
+  const playersFacingTargets = listPlayersToAssign(team, side).map((assignable) => ({
+    ...assignable,
+    measuredFrom: assignable.measuredFrom && moveToOtherEnd(assignable.measuredFrom),
+  }))
 
-  return team.starters.flatMap((player, playerIndex) =>
-    targets.filter((_, targetIndex) => targetIndex === assigned[playerIndex]).map((target) => standAt(player, target)),
-  )
+  return assignPositions(playersFacingTargets, targets).map(({ player, target }) => standAt(player, target))
 }
 
 function takeOverGoalkeeper(goalkeeper: NormalModePlayer, source: NormalModeTeam, newSide: Side): NormalModePlayer {

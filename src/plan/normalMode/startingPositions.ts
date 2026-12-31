@@ -12,8 +12,8 @@ export function createStartFinder(team: NormalModeTeam, side: Side) {
 }
 
 // A player with a position counts as standing on its starting coordinates, however far the user has moved them
-export function listPlayersToAssign(team: NormalModeTeam, side: Side): AssignablePlayer[] {
+export function listPlayersToAssign(team: NormalModeTeam, side: Side): AssignablePlayer<NormalModePlayer>[] {
   const findStart = createStartFinder(team, side)
 
-  return team.starters.map((player) => ({ position: player.position, measuredFrom: findStart(player) ?? player.coordinates }))
+  return team.starters.map((player) => ({ player, position: player.position, measuredFrom: findStart(player) ?? player.coordinates }))
 }

@@ -8,7 +8,15 @@ import { deepFreeze } from './testHelpers'
 
 const DEFENDERS: readonly PositionId[] = ['DL', 'DC', 'DR', 'WBL', 'WBR']
 
-const benchPlayer: AssignablePlayer = { position: null, measuredFrom: null }
+type PlayerDetails = Omit<AssignablePlayer<number>, 'player'>
+
+const benchPlayer: PlayerDetails = { position: null, measuredFrom: null }
+
+function listTargetIndexes(players: readonly PlayerDetails[], targets: readonly Target[]): number[] {
+  const numberedPlayers = players.map((details, playerIndex) => ({ ...details, player: playerIndex }))
+
+  return assignPositions(numberedPlayers, targets).map(({ target }) => targets.indexOf(target))
+}
 
 function formationTargets(formationId: string, mode: Mode, phase: Phase) {
   const teamPositions = getFormationPositions(formationId, { hasGoalkeeper: mode === 'fm' })
@@ -19,13 +27,12 @@ function formationTargets(formationId: string, mode: Mode, phase: Phase) {
 function changeFormation(fromId: string, toId: string, mode: Mode, phase: Phase) {
   const before = formationTargets(fromId, mode, phase)
   const after = formationTargets(toId, mode, phase)
-  const players = before.map(({ position, coordinates }) => ({ position, measuredFrom: coordinates }))
-  const assigned = assignPositions(players, after)
+  const players = before.map(({ position, coordinates }) => ({ player: position.position, position, measuredFrom: coordinates }))
 
-  return before.map(({ position }, playerIndex) => ({
-    from: position.position,
-    targetIndex: assigned[playerIndex],
-    to: after[assigned[playerIndex] ?? -1]?.position.position,
+  return assignPositions(players, after).map(({ player, target }) => ({
+    from: player,
+    targetIndex: after.indexOf(target),
+    to: target.position.position,
   }))
 }
 
@@ -50,8 +57,8 @@ function countMostWhoCanKeep(fromId: string, toId: string, mode: Mode): number {
   return [...new Set(before)].reduce((total, positionId) => total + Math.min(countIn(before, positionId), countIn(after, positionId)), 0)
 }
 
-function swapsDefenderAndStriker(from: PositionId, to: PositionId | undefined): boolean {
-  return (from === 'ST' && to !== undefined && DEFENDERS.includes(to)) || (to === 'ST' && DEFENDERS.includes(from))
+function swapsDefenderAndStriker(from: PositionId, to: PositionId): boolean {
+  return (from === 'ST' && DEFENDERS.includes(to)) || (to === 'ST' && DEFENDERS.includes(from))
 }
 
 describe('who goes where', () => {
@@ -62,11 +69,11 @@ describe('who goes where', () => {
       { position: { position: 'DC', indexFromLeft: 0 }, coordinates: { x: 50, y: 27 } },
     ])
 
-    expect(assignPositions(players, targets)).toEqual([1])
+    expect(listTargetIndexes(players, targets)).toEqual([1])
   })
 
   it('lets the best fit decide who keeps a position that too many players have', () => {
-    const players: AssignablePlayer[] = [31, 50, 70].map((x, indexFromLeft) => ({
+    const players: PlayerDetails[] = [31, 50, 70].map((x, indexFromLeft) => ({
       position: { position: 'DC', indexFromLeft },
       measuredFrom: { x, y: 27 },
     }))
@@ -76,11 +83,11 @@ describe('who goes where', () => {
       { position: { position: 'DM', indexFromLeft: 0 }, coordinates: { x: 50, y: 44 } },
     ]
 
-    expect(assignPositions(players, targets)).toEqual([0, 2, 1])
+    expect(listTargetIndexes(players, targets)).toEqual([0, 2, 1])
   })
 
   it('gives players on the pitch the positions left, by best fit', () => {
-    const players: AssignablePlayer[] = [
+    const players: PlayerDetails[] = [
       { position: null, measuredFrom: { x: 80, y: 30 } },
       { position: { position: 'ML', indexFromLeft: 0 }, measuredFrom: { x: 17, y: 62 } },
     ]
@@ -89,11 +96,11 @@ describe('who goes where', () => {
       { position: { position: 'DR', indexFromLeft: 0 }, coordinates: { x: 83, y: 31 } },
     ]
 
-    expect(assignPositions(players, targets)).toEqual([1, 0])
+    expect(listTargetIndexes(players, targets)).toEqual([1, 0])
   })
 
   it('looks only at distance when the targets have no positions', () => {
-    const players: AssignablePlayer[] = [
+    const players: PlayerDetails[] = [
       { position: { position: 'DC', indexFromLeft: 0 }, measuredFrom: { x: 50, y: 27 } },
       { position: { position: 'ST', indexFromLeft: 0 }, measuredFrom: { x: 50, y: 81 } },
     ]
@@ -102,26 +109,47 @@ describe('who goes where', () => {
       { position: null, coordinates: { x: 50, y: 10 } },
     ]
 
-    expect(assignPositions(players, targets)).toEqual([1, 0])
+    expect(listTargetIndexes(players, targets)).toEqual([1, 0])
   })
 
   it('fills the positions left from the bench, in bench order and formation order', () => {
     const targets = formationTargets('4-4-2', 'normal', 'inPossession')
-    const players: AssignablePlayer[] = [
+    const players: PlayerDetails[] = [
       benchPlayer,
       { position: null, measuredFrom: { x: 17, y: 31 } },
       ...Array.from({ length: 7 }, () => benchPlayer),
       { position: null, measuredFrom: { x: 37, y: 81 } },
     ]
 
-    expect(assignPositions(players, targets)).toEqual([1, 0, 2, 3, 4, 5, 6, 7, 9, 8])
+    expect(listTargetIndexes(players, targets)).toEqual([1, 0, 2, 3, 4, 5, 6, 7, 9, 8])
   })
 
-  it('leaves out players when there are no targets for them', () => {
-    const players: AssignablePlayer[] = [benchPlayer, { position: null, measuredFrom: { x: 50, y: 50 } }, benchPlayer]
+  it('gives each player back with their target, in player order', () => {
+    const playerOnBench = { id: 'on the bench' }
+    const playerOnPitch = { id: 'on the pitch' }
+    const targets: Target[] = [
+      { position: null, coordinates: { x: 50, y: 90 } },
+      { position: null, coordinates: { x: 50, y: 10 } },
+    ]
+    const players = [
+      { player: playerOnBench, ...benchPlayer },
+      { player: playerOnPitch, position: null, measuredFrom: { x: 50, y: 81 } },
+    ]
+
+    const assigned = assignPositions(players, targets)
+
+    expect(assigned).toHaveLength(2)
+    expect(assigned[0]?.player).toBe(playerOnBench)
+    expect(assigned[0]?.target).toBe(targets[1])
+    expect(assigned[1]?.player).toBe(playerOnPitch)
+    expect(assigned[1]?.target).toBe(targets[0])
+  })
+
+  it('refuses more players than targets', () => {
+    const players = [benchPlayer, { position: null, measuredFrom: { x: 50, y: 50 } }]
     const targets: Target[] = [{ position: null, coordinates: { x: 50, y: 50 } }]
 
-    expect(assignPositions(players, targets)).toEqual([null, 0, null])
+    expect(() => listTargetIndexes(players, targets)).toThrow(RangeError)
   })
 
   describe.each([

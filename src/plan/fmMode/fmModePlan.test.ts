@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getFormationPositions } from '../../formations/playerPositions'
-import { createFmModePlan, getTeamPhase } from './fmModePlan'
+import { createFmModePlan, createTeam, getTeamPhase, listTeamPositions } from './fmModePlan'
 import { newPlan } from './testHelpers'
 
 describe('a new FM mode plan', () => {
@@ -18,11 +18,11 @@ describe('a new FM mode plan', () => {
     expect(players.map(({ position }) => position)).toEqual(getFormationPositions(formationId, { hasGoalkeeper: true }))
   })
 
-  it('gives no player a name or a chosen role', () => {
+  it('gives no player a name, a chosen role or a swap', () => {
     const { myTeam, opponent } = createFmModePlan()
 
     for (const player of [...myTeam.players, ...opponent.players]) {
-      expect(player).toMatchObject({ name: null, chosenRoleIds: { inPossession: null, outOfPossession: null } })
+      expect(player).toMatchObject({ name: null, chosenRoleIds: { inPossession: null, outOfPossession: null }, lastSwap: null })
     }
   })
 
@@ -33,6 +33,15 @@ describe('a new FM mode plan', () => {
     expect(new Set(ids).size).toBe(22)
     expect(ids.slice(0, 2)).toEqual(['my-team-goalkeeper', 'my-team-starter-1'])
     expect(ids.slice(11, 13)).toEqual(['opponent-goalkeeper', 'opponent-starter-1'])
+  })
+})
+
+describe('the positions of a team', () => {
+  it('lists where each player is, in player order', () => {
+    const team = createTeam('myTeam', '4-3-3')
+    const reversed = { ...team, players: team.players.toReversed() }
+
+    expect(listTeamPositions(reversed)).toEqual(getFormationPositions('4-3-3', { hasGoalkeeper: true }).toReversed())
   })
 })
 

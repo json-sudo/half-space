@@ -2,11 +2,14 @@ import { getFormationPositions, type PlayerPosition } from '../../formations/pla
 import type { Phase } from '../../formations/schemas'
 import type { TeamId } from '../teamId'
 
+type ChosenRoleIds = Record<Phase, string | null>
+
 export type FmModePlayer = {
   id: string
   name: string | null
   position: PlayerPosition
-  chosenRoleIds: Record<Phase, string | null>
+  chosenRoleIds: ChosenRoleIds
+  lastSwap: { otherPlayerId: string; chosenRoleIdsBefore: ChosenRoleIds } | null
 }
 
 export type FmModeTeam = {
@@ -30,6 +33,7 @@ export function createTeam(teamId: TeamId, formationId: string): FmModeTeam {
     name: null,
     position,
     chosenRoleIds: { inPossession: null, outOfPossession: null },
+    lastSwap: null,
   }))
 
   return { formationId, players }
@@ -42,6 +46,10 @@ export function createFmModePlan(): FmModePlan {
     myTeam: createTeam('myTeam', '4-3-3'),
     opponent: createTeam('opponent', '4-2-3-1'),
   }
+}
+
+export function listTeamPositions({ players }: FmModeTeam): PlayerPosition[] {
+  return players.map(({ position }) => position)
 }
 
 export function getTeamPhase({ myTeamPhase }: FmModePlan, teamId: TeamId): Phase {

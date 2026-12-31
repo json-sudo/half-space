@@ -2,7 +2,7 @@ import type { PlayerPosition } from '../formations/playerPositions'
 import type { PitchCoordinates } from '../formations/startingCoordinates'
 import { findBestFit } from './bestFit'
 
-export type AssignablePlayer = { position: PlayerPosition | null; measuredFrom: PitchCoordinates | null }
+export type AssignablePlayer<Player> = { player: Player; position: PlayerPosition | null; measuredFrom: PitchCoordinates | null }
 
 export type Target = { position: PlayerPosition | null; coordinates: PitchCoordinates }
 
@@ -44,7 +44,13 @@ function fillInOrder(playerIndexes: readonly number[], targets: readonly Numbere
   )
 }
 
-export function assignPositions(players: readonly AssignablePlayer[], targets: readonly Target[]): (number | null)[] {
+export function assignPositions<Player, PlayerTarget extends Target>(
+  players: readonly AssignablePlayer<Player>[],
+  targets: readonly PlayerTarget[],
+): { player: Player; target: PlayerTarget }[] {
+  if (players.length > targets.length) {
+    throw new RangeError(`Too few targets: ${targets.length} for ${players.length} players`)
+  }
   const numberedTargets = targets.map((target, targetIndex) => ({ ...target, targetIndex }))
   const playersOnPitch = players.flatMap(({ position, measuredFrom }, playerIndex) => (measuredFrom ? [{ playerIndex, position, measuredFrom }] : []))
   const benchPlayerIndexes = players.flatMap(({ measuredFrom }, playerIndex) => (measuredFrom ? [] : [playerIndex]))
@@ -54,7 +60,9 @@ export function assignPositions(players: readonly AssignablePlayer[], targets: r
   const moved = assignByBestFit(playersToMove, findFreeTargets(numberedTargets, kept))
   const fromBench = fillInOrder(benchPlayerIndexes, findFreeTargets(numberedTargets, [...kept, ...moved]))
 
-  const assignments = [...kept, ...moved, ...fromBench]
+  const targetIndexes = new Map([...kept, ...moved, ...fromBench].map(({ playerIndex, targetIndex }) => [playerIndex, targetIndex] as const))
 
-  return players.map((_, playerIndex) => assignments.find((assignment) => assignment.playerIndex === playerIndex)?.targetIndex ?? null)
+  return players.flatMap(({ player }, playerIndex) =>
+    targets.filter((_, targetIndex) => targetIndex === targetIndexes.get(playerIndex)).map((target) => ({ player, target })),
+  )
 }

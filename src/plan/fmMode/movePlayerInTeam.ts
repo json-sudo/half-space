@@ -1,22 +1,17 @@
 import { isPositionFull, type PlayerPosition } from '../../formations/playerPositions'
 import type { PositionId } from '../../formations/schemas'
 import { isSamePosition } from '../isSamePosition'
-import type { FmModePlayer, FmModeTeam } from './fmModePlan'
-import { standAt } from './standAt'
+import { listTeamPositions, type FmModePlayer, type FmModeTeam } from './fmModePlan'
+import { forgetSwaps, swapPlayers } from './playerSwap'
+import { takeUpPositions } from './takeUpPositions'
 
-function swapInto(team: FmModeTeam, mover: FmModePlayer, target: PlayerPosition): FmModeTeam {
-  const occupant = team.players.find(({ position }) => isSamePosition(position, target))
-  if (!occupant) {
+function findPlayerAt(team: FmModeTeam, target: PlayerPosition): FmModePlayer {
+  const found = team.players.find(({ position }) => isSamePosition(position, target))
+  if (!found) {
     throw new RangeError(`No player ${target.indexFromLeft} from the left at ${target.position}`)
   }
 
-  return standAt(
-    team,
-    new Map([
-      [occupant.id, mover.position],
-      [mover.id, occupant.position],
-    ]),
-  )
+  return found
 }
 
 function listOthersFromLeft({ players }: FmModeTeam, positionId: PositionId, mover: FmModePlayer): string[] {
@@ -38,11 +33,12 @@ function joinAt(team: FmModeTeam, mover: FmModePlayer, { position, indexFromLeft
   const joined = [...others.slice(0, indexFromLeft), mover.id, ...others.slice(indexFromLeft)]
   const leftBehind = mover.position.position === position ? [] : listOthersFromLeft(team, mover.position.position, mover)
 
-  return standAt(team, new Map([...numberFromLeft(position, joined), ...numberFromLeft(mover.position.position, leftBehind)]))
+  return takeUpPositions(team, new Map([...numberFromLeft(position, joined), ...numberFromLeft(mover.position.position, leftBehind)]))
 }
 
 export function movePlayerInTeam(team: FmModeTeam, mover: FmModePlayer, target: PlayerPosition): FmModeTeam {
-  const teamPositions = team.players.map(({ position }) => position)
+  if (isSamePosition(mover.position, target)) return team
+  if (isPositionFull(listTeamPositions(team), target.position)) return swapPlayers(team, mover, findPlayerAt(team, target))
 
-  return isPositionFull(teamPositions, target.position) ? swapInto(team, mover, target) : joinAt(team, mover, target)
+  return joinAt(forgetSwaps(team, [mover]), mover, target)
 }
