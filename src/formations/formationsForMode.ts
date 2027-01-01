@@ -16,3 +16,12 @@ export function getFormationsForMode(mode: Mode): ModeFormation[] {
     return name === undefined ? [] : [{ id, name, outfieldPositions }]
   })
 }
+
+export function getFormationName(mode: Mode, formationId: string): string {
+  const formation = getFormationsForMode(mode).find(({ id }) => id === formationId)
+  if (!formation) {
+    throw new Error(`No formation ${formationId} in ${mode} mode`)
+  }
+
+  return formation.name
+}

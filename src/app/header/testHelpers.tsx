@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, vi } from 'vitest'
 import { Router } from 'wouter'
 import { memoryLocation } from 'wouter/memory-location'
+import { AnnouncementsProvider } from '../../announcements/AnnouncementsProvider'
 import { ControlsScreenProvider } from '../../controls-screen/ControlsScreenProvider'
 import { FmModePlanProvider } from '../../fm-mode/FmModePlanProvider'
 import { useFmModePlan } from '../../fm-mode/useFmModePlan'
@@ -43,8 +44,10 @@ export function openHeaderAt(path: string, { windowWidth = 1440, hasModeCrashed 
       <NormalModePlanProvider isNormalModeOpen>
         <FmModePlanProvider>
           <ControlsScreenProvider>
-            <Header hasModeCrashed={hasModeCrashed} />
-            <PlanHarness />
+            <AnnouncementsProvider>
+              <Header hasModeCrashed={hasModeCrashed} />
+              <PlanHarness />
+            </AnnouncementsProvider>
           </ControlsScreenProvider>
         </FmModePlanProvider>
       </NormalModePlanProvider>

@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { listAnnouncements } from '../../announcements/testHelpers'
 import { resizeWindowTo } from '../../testResizeWindow'
 import { expectDisabledButFocusable, headerButton, listHeaderButtons, openHeaderAt, press, textOf } from './testHelpers'
 
@@ -12,6 +13,10 @@ function listMenuItems(): (string | null)[] {
 
 function menuItem(name: string): HTMLElement {
   return screen.getByRole('menuitem', { name })
+}
+
+function confirmReset(): Promise<void> {
+  return userEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Reset' }))
 }
 
 afterEach(() => {
@@ -129,6 +134,7 @@ describe('Undo, Redo, Reset and Clear in Normal mode', () => {
 
     expect(textOf('moved-player')).toBe(inFormation)
     expectDisabledButFocusable(headerButton('Reset'))
+    expect(listAnnouncements()).toEqual(['Formation reset'])
   })
 
   it('empties the pitch with Clear', async () => {
@@ -207,6 +213,7 @@ describe('Reset in FM mode', () => {
     await press('Name the goalkeeper')
 
     await press('Reset')
+    await confirmReset()
 
     expect(textOf('fm-goalkeeper')).toBe('unnamed')
   })
@@ -217,6 +224,7 @@ describe('Reset in FM mode', () => {
     await press('Menu')
 
     await userEvent.click(menuItem('Reset'))
+    await confirmReset()
 
     expect(textOf('fm-goalkeeper')).toBe('unnamed')
   })
@@ -268,6 +276,7 @@ describe('while a mode shows its crash message', () => {
     await press('Name the goalkeeper')
     await userEvent.click(headerButton('Reset'))
 
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expectDisabledButFocusable(headerButton('Reset'))
     expect(textOf('fm-goalkeeper')).toBe('Raya')
   })

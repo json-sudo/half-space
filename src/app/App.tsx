@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Route, Switch, useRoute } from 'wouter'
+import { AnnouncementsProvider } from '../announcements/AnnouncementsProvider'
 import { ControlsScreenProvider } from '../controls-screen/ControlsScreenProvider'
 import { FmModePlanProvider } from '../fm-mode/FmModePlanProvider'
 import { NormalModePlanProvider } from '../normal-mode/NormalModePlanProvider'
@@ -20,20 +21,22 @@ export function App() {
       <NormalModePlanProvider isNormalModeOpen={isNormalModeOpen}>
         <FmModePlanProvider>
           <ControlsScreenProvider>
-            <Header hasModeCrashed={hasModeCrashed} />
-            <main className={styles['main']} tabIndex={-1}>
-              <Switch>
-                <Route path={normalModePage.pattern}>
-                  <NormalModeScreen onCrashChange={setHasModeCrashed} />
-                </Route>
-                <Route path={fmModePage.pattern}>
-                  <FmModeScreen onCrashChange={setHasModeCrashed} />
-                </Route>
-                <Route>
-                  <ErrorPage />
-                </Route>
-              </Switch>
-            </main>
+            <AnnouncementsProvider>
+              <Header hasModeCrashed={hasModeCrashed} />
+              <main className={styles['main']} tabIndex={-1}>
+                <Switch>
+                  <Route path={normalModePage.pattern}>
+                    <NormalModeScreen onCrashChange={setHasModeCrashed} />
+                  </Route>
+                  <Route path={fmModePage.pattern}>
+                    <FmModeScreen onCrashChange={setHasModeCrashed} />
+                  </Route>
+                  <Route>
+                    <ErrorPage />
+                  </Route>
+                </Switch>
+              </main>
+            </AnnouncementsProvider>
           </ControlsScreenProvider>
         </FmModePlanProvider>
       </NormalModePlanProvider>

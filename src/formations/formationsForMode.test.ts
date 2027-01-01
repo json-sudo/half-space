@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getFormationsForMode } from './formationsForMode'
+import { getFormationName, getFormationsForMode } from './formationsForMode'
 
 describe('getFormationsForMode', () => {
   it.each([
@@ -23,5 +23,18 @@ describe('getFormationsForMode', () => {
       name,
       outfieldPositions: ['WBL', 'DC', 'DC', 'DC', 'WBR', 'DM', 'DM', 'AMC', 'AMC', 'ST'],
     })
+  })
+})
+
+describe('getFormationName', () => {
+  it.each([
+    ['fm', '3-4-3 narrow'],
+    ['normal', '3-4-2-1'],
+  ] as const)('gives the name shown in %s mode', (mode, name) => {
+    expect(getFormationName(mode, '3-4-3-narrow')).toBe(name)
+  })
+
+  it('throws for a formation the mode does not have', () => {
+    expect(() => getFormationName('normal', '4-3-3-2-dm')).toThrow('No formation 4-3-3-2-dm in normal mode')
   })
 })
