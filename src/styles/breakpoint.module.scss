@@ -1,0 +1,5 @@
+@use 'breakpoint' as *;
+
+:export {
+  desktopWidth: $desktop-width;
+}
