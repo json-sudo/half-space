@@ -1,0 +1,74 @@
+@use '../../styles/breakpoint' as *;
+
+.backdrop {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  height: var(--visual-viewport-height);
+  padding: 1rem;
+  overflow-y: auto;
+  background: var(--shadow);
+}
+
+.modal {
+  width: 100%;
+  max-width: 22rem;
+  padding: 1rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  background: var(--ui);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.dialog {
+  outline: none;
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font:
+    600 1.1875rem/1.3 'Barlow Semi Condensed',
+    sans-serif;
+}
+
+.warning {
+  margin-bottom: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.5rem;
+
+  @include desktop {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+.cancel,
+.reset {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.8125rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &[data-hovered] {
+    background: var(--ui2);
+  }
+}
+
+.reset,
+.reset[data-hovered] {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--button-ink);
+}

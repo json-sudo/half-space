@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { showPitch } from './showPitch'
 
 const screens = [
   { name: 'Normal mode', path: '/' },
@@ -9,6 +10,9 @@ const screens = [
 
 async function openScreen(page: Page, path: string) {
   await page.goto(path)
+  if (path === '/' && (page.viewportSize()?.width ?? 0) < 1200) {
+    await showPitch(page)
+  }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 }
 

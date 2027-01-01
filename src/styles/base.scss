@@ -40,3 +40,7 @@ a {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
+[aria-disabled='true']:focus-visible {
+  outline-color: var(--focus-disabled);
+}

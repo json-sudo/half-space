@@ -7,6 +7,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    css: { include: [/breakpoint\.module\.scss/] },
+    // The cache keys on a file's own text, so it misses a change in a stylesheet that the file uses
+    fsModuleCache: false,
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/testSetup.ts'],
     coverage: {

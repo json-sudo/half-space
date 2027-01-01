@@ -1,33 +1,45 @@
-import { Route, Switch } from 'wouter'
-import { FmMode } from '../fm-mode/FmMode'
-import { NormalMode } from '../normal-mode/NormalMode'
+import { useState } from 'react'
+import { Route, Switch, useRoute } from 'wouter'
+import { AnnouncementsProvider } from '../announcements/AnnouncementsProvider'
+import { ControlsScreenProvider } from '../controls-screen/ControlsScreenProvider'
+import { FmModePlanProvider } from '../fm-mode/FmModePlanProvider'
+import { NormalModePlanProvider } from '../normal-mode/NormalModePlanProvider'
 import styles from './App.module.scss'
+import { CrashBoundary } from './CrashBoundary'
 import { ErrorPage } from './ErrorPage'
-import { Header } from './Header'
-import { ModeScreen } from './ModeScreen'
+import { FmModeScreen } from './FmModeScreen'
+import { Header } from './header/Header'
+import { NormalModeScreen } from './NormalModeScreen'
 import { fmModePage, normalModePage } from './pages'
 
 export function App() {
+  const [isNormalModeOpen] = useRoute(normalModePage.pattern)
+  const [hasModeCrashed, setHasModeCrashed] = useState(false)
+
   return (
-    <>
-      <Header />
-      <main className={styles['main']} tabIndex={-1}>
-        <Switch>
-          <Route path={normalModePage.pattern}>
-            <ModeScreen key="normal-mode" page={normalModePage}>
-              <NormalMode />
-            </ModeScreen>
-          </Route>
-          <Route path={fmModePage.pattern}>
-            <ModeScreen key="fm-mode" page={fmModePage}>
-              <FmMode />
-            </ModeScreen>
-          </Route>
-          <Route>
-            <ErrorPage />
-          </Route>
-        </Switch>
-      </main>
-    </>
+    <CrashBoundary hasOwnMain warning={`Trying again starts ${normalModePage.name} and ${fmModePage.name} afresh.`}>
+      <NormalModePlanProvider isNormalModeOpen={isNormalModeOpen}>
+        <FmModePlanProvider>
+          <ControlsScreenProvider>
+            <AnnouncementsProvider>
+              <Header hasModeCrashed={hasModeCrashed} />
+              <main className={styles['main']} tabIndex={-1}>
+                <Switch>
+                  <Route path={normalModePage.pattern}>
+                    <NormalModeScreen onCrashChange={setHasModeCrashed} />
+                  </Route>
+                  <Route path={fmModePage.pattern}>
+                    <FmModeScreen onCrashChange={setHasModeCrashed} />
+                  </Route>
+                  <Route>
+                    <ErrorPage />
+                  </Route>
+                </Switch>
+              </main>
+            </AnnouncementsProvider>
+          </ControlsScreenProvider>
+        </FmModePlanProvider>
+      </NormalModePlanProvider>
+    </CrashBoundary>
   )
 }

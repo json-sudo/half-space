@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { showPitch } from './showPitch'
 
 const PAGE_EDGE_SIDES = 10
 const PAGE_EDGE_BOTTOM = 16
@@ -15,6 +16,13 @@ const windows = [
   { name: 'a desktop', width: 1440, height: 900 },
   { name: 'a window 500px tall', width: 844, height: 500 },
 ]
+
+async function openPitch(page: Page, path: string) {
+  await page.goto(path)
+  if (path === '/' && (page.viewportSize()?.width ?? 0) < 1200) {
+    await showPitch(page)
+  }
+}
 
 async function measure(page: Page) {
   const grass = await page.getByTestId('grass').boundingBox()
@@ -35,7 +43,7 @@ for (const mode of modes) {
   for (const { name, width, height } of windows) {
     test(`the whole pitch of ${mode.name} fits on ${name}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
-      await page.goto(mode.path)
+      await openPitch(page, mode.path)
 
       const { grass, space, scrolls } = await measure(page)
 
@@ -53,7 +61,7 @@ for (const mode of modes) {
 
   test(`in a window under 500px tall the pitch of ${mode.name} fills the width and the page scrolls`, async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 499 })
-    await page.goto(mode.path)
+    await openPitch(page, mode.path)
 
     const { grass, scrolls } = await measure(page)
 

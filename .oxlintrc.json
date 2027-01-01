@@ -47,7 +47,9 @@
                   "**/fm-mode",
                   "**/fm-mode/**",
                   "**/app",
-                  "**/app/**"
+                  "**/app/**",
+                  "**/formations/FormationPicker",
+                  "**/formations/FormationPicker.*"
                 ],
                 "message": "plan and movement must not depend on React or on anything that draws (F25)."
               },
