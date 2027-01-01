@@ -39,6 +39,19 @@ describe('the best fit', () => {
     expect(findBestFit(players, targetCoordinates.toReversed())).toEqual([0, 1])
   })
 
+  it('still treats two matches as equally good where squaring metres would round them apart', () => {
+    const players = [
+      { x: 30, y: 50 },
+      { x: 73, y: 50 },
+    ]
+    const targetCoordinates = [
+      { x: 51, y: 20 },
+      { x: 51, y: 90 },
+    ]
+
+    expect(findBestFit(players, targetCoordinates)).toEqual([0, 1])
+  })
+
   it('gives the coordinates to the earlier of two players who are equally near', () => {
     const players = [
       { x: 40, y: 50 },

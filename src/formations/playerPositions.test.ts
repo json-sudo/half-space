@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formations } from './data'
-import { countPlayersSharingPosition, getFormationPositions, isPositionFull, type PlayerPosition } from './playerPositions'
+import { compareFromDefenceUp, countPlayersSharingPosition, getFormationPositions, isPositionFull, type PlayerPosition } from './playerPositions'
 
 const centralMidfielders: PlayerPosition[] = [
   { position: 'MC', indexFromLeft: 0 },
@@ -68,5 +68,25 @@ describe('players sharing a position', () => {
     ['a position further right than anyone', { position: 'MC', indexFromLeft: 2 }],
   ] satisfies [string, PlayerPosition][])('refuses %s', (_, player) => {
     expect(() => countPlayersSharingPosition(outfield433, player)).toThrow(RangeError)
+  })
+})
+
+describe('the order from the defence up, left to right', () => {
+  it.each(formations.map(({ id }) => id))('is the order %s already lists its positions in', (id) => {
+    const listed = getFormationPositions(id, { hasGoalkeeper: true })
+
+    expect(listed.toReversed().toSorted(compareFromDefenceUp)).toEqual(listed)
+  })
+
+  it.each([
+    ['DL', 'WBL'],
+    ['DR', 'WBR'],
+  ] as const)('puts %s before %s, which no formation has together', (fullBack, wingBack) => {
+    const inOrder: PlayerPosition[] = [
+      { position: fullBack, indexFromLeft: 0 },
+      { position: wingBack, indexFromLeft: 0 },
+    ]
+
+    expect(inOrder.toReversed().toSorted(compareFromDefenceUp)).toEqual(inOrder)
   })
 })

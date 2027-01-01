@@ -1,15 +1,12 @@
 import { getFormationPositions, type PlayerPosition } from '../../formations/playerPositions'
 import { getStartingCoordinates, type PitchCoordinates } from '../../formations/startingCoordinates'
+import { moveToOtherEnd } from '../pitchMeasurements'
 
 const GOALKEEPER: PlayerPosition = { position: 'GK', indexFromLeft: 0 }
 
 export type PositionWithCoordinates = { position: PlayerPosition; coordinates: PitchCoordinates }
 
 export type Side = { isDefending: boolean }
-
-export function moveToOtherEnd({ x, y }: PitchCoordinates): PitchCoordinates {
-  return { x: 100 - x, y: 100 - y }
-}
 
 function withCoordinates(teamPositions: readonly PlayerPosition[], position: PlayerPosition, { isDefending }: Side): PositionWithCoordinates {
   const attackingCoordinates = getStartingCoordinates(teamPositions, position, 'inPossession')

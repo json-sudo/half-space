@@ -1,6 +1,9 @@
 import type { PitchCoordinates } from '../../formations/startingCoordinates'
+import { moveToOtherEnd } from '../pitchMeasurements'
 import type { NormalModeChange } from './normalModeChange'
+import { sortInVisitingOrder } from '../sortInVisitingOrder'
 import type { TeamId } from '../teamId'
+import { findZone, type Zone } from '../zones'
 import type { NormalModePlan, NormalModePlayer, NormalModeTeam } from './normalModePlan'
 
 export type PlayerOnPitch = NormalModePlayer & { coordinates: PitchCoordinates }
@@ -9,17 +12,27 @@ export function isOnPitch(player: NormalModePlayer): player is PlayerOnPitch {
   return player.coordinates !== null
 }
 
-function getTeamPlayersOnPitch(team: NormalModeTeam, { hasGoalkeepers, numberOfSubs }: NormalModePlan): PlayerOnPitch[] {
+export function listSwitchedOnPlayers(team: NormalModeTeam, { hasGoalkeepers, numberOfSubs }: NormalModePlan): NormalModePlayer[] {
   const starters = hasGoalkeepers ? [team.goalkeeper, ...team.starters] : team.starters
 
-  return [...starters, ...team.subs.slice(0, numberOfSubs)].filter(isOnPitch)
+  return [...starters, ...team.subs.slice(0, numberOfSubs)]
 }
 
 export function getPlayersOnPitch(plan: NormalModePlan): Record<TeamId, PlayerOnPitch[]> {
   return {
-    myTeam: getTeamPlayersOnPitch(plan.myTeam, plan),
-    opponent: plan.isOpponentOn ? getTeamPlayersOnPitch(plan.opponent, plan) : [],
+    myTeam: listSwitchedOnPlayers(plan.myTeam, plan).filter(isOnPitch),
+    opponent: plan.isOpponentOn ? listSwitchedOnPlayers(plan.opponent, plan).filter(isOnPitch) : [],
   }
+}
+
+export function listVisitingOrder(plan: NormalModePlan): string[] {
+  const { myTeam, opponent } = getPlayersOnPitch(plan)
+
+  return [...sortInVisitingOrder(myTeam), ...sortInVisitingOrder(opponent)].map(({ id }) => id)
+}
+
+export function findZoneInPlan({ attackingTeam }: NormalModePlan, coordinates: PitchCoordinates): Zone {
+  return findZone(attackingTeam === 'myTeam' ? coordinates : moveToOtherEnd(coordinates))
 }
 
 export function canReset(plan: NormalModePlan): boolean {

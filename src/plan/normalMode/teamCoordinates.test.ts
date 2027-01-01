@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getFormationsForMode } from '../../formations/formationsForMode'
-import { getGoalkeeperCoordinates, getOutfieldCoordinates, moveToOtherEnd } from './teamCoordinates'
+import { moveToOtherEnd } from '../pitchMeasurements'
+import { getGoalkeeperCoordinates, getOutfieldCoordinates } from './teamCoordinates'
 
 describe('a team in a formation', () => {
   it('stands on the in possession starting coordinates when attacking', () => {

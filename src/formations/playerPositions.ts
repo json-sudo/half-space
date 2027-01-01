@@ -6,6 +6,15 @@ export type PlayerPosition = {
   indexFromLeft: number
 }
 
+// The back line reads left to right with its wing backs, as the 5 at the back formations list it
+const POSITIONS_FROM_DEFENCE_UP: readonly PositionId[] = ['GK', 'DL', 'WBL', 'DC', 'DR', 'WBR', 'DM', 'ML', 'MC', 'MR', 'AML', 'AMC', 'AMR', 'ST']
+
+export function compareFromDefenceUp(first: PlayerPosition, second: PlayerPosition): number {
+  const positionsApart = POSITIONS_FROM_DEFENCE_UP.indexOf(first.position) - POSITIONS_FROM_DEFENCE_UP.indexOf(second.position)
+
+  return positionsApart || first.indexFromLeft - second.indexFromLeft
+}
+
 export function getFormationPositions(formationId: string, { hasGoalkeeper }: { hasGoalkeeper: boolean }): PlayerPosition[] {
   const formation = formations.find(({ id }) => id === formationId)
   if (!formation) {

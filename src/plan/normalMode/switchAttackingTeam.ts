@@ -1,10 +1,11 @@
 import { assignPositions, type Target } from '../assignPositions'
+import { moveToOtherEnd } from '../pitchMeasurements'
 import type { TeamId } from '../teamId'
 import type { NormalModePlan, NormalModePlayer, NormalModeTeam } from './normalModePlan'
 import { areBothTeamsOnPitch, isOnPitch, isSwap } from './normalModePlanQueries'
 import { preventOverlaps } from './overlapPrevention'
 import { listPlayersToAssign } from './startingPositions'
-import { getGoalkeeperCoordinates, getOutfieldCoordinates, moveToOtherEnd, type Side } from './teamCoordinates'
+import { getGoalkeeperCoordinates, getOutfieldCoordinates, type Side } from './teamCoordinates'
 import { getOtherTeamId, getSide, listPlayerIds, mapPlayers, sendToBench, standAt, updateTeams } from './teamUpdates'
 
 function changeEnds(plan: NormalModePlan): NormalModePlan {

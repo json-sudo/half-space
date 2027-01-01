@@ -1,28 +1,24 @@
 import type { PitchCoordinates } from '../../formations/startingCoordinates'
-import { PITCH_LENGTH, PITCH_WIDTH } from '../pitchSize'
+import { getDistance, getMetresBetween, PITCH_WIDTH, toCoordinates } from '../pitchMeasurements'
 
-const PLAYER_WIDTH = 0.056 * PITCH_WIDTH
-// At one width apart, a circle can still clip the corner of a rounded square
-const MIN_DISTANCE = 1.25 * PLAYER_WIDTH
+// 1.25 widths of a 5.6% player, because at one width a circle can still clip the corner of a rounded square
+const MIN_OPPONENT_DISTANCE = 0.07 * PITCH_WIDTH
+// The player width that overlap prevention keeps on the pitch, which is not the width a player is drawn at
+const EDGE_PLAYER_WIDTH = 0.056 * PITCH_WIDTH
 // Without it, rounding can make a player moved to exactly the minimum distance look too close forever
 const TOLERANCE = 1e-9
-const HALF_PLAYER_ON_Y_SCALE = (PLAYER_WIDTH / 2 / PITCH_LENGTH) * 100
-
-function metresAcross(first: PitchCoordinates, second: PitchCoordinates): number {
-  return ((first.x - second.x) * PITCH_WIDTH) / 100
-}
+const HALF_PLAYER_ON_Y_SCALE = toCoordinates({ across: 0, along: EDGE_PLAYER_WIDTH / 2 }).y
 
 export function isTooClose(first: PitchCoordinates, second: PitchCoordinates): boolean {
-  const metresAlong = ((first.y - second.y) * PITCH_LENGTH) / 100
-
-  return Math.hypot(metresAcross(first, second), metresAlong) < MIN_DISTANCE - TOLERANCE
+  return getDistance(first, second) < MIN_OPPONENT_DISTANCE - TOLERANCE
 }
 
 // How far along the pitch two players must be to stay apart, given how far apart they are across it
 export function getClearance(first: PitchCoordinates, second: PitchCoordinates): number {
-  const metresAlong = Math.sqrt(Math.max(0, MIN_DISTANCE ** 2 - metresAcross(first, second) ** 2))
+  const { across } = getMetresBetween(first, second)
+  const along = Math.sqrt(Math.max(0, MIN_OPPONENT_DISTANCE ** 2 - across ** 2))
 
-  return (metresAlong / PITCH_LENGTH) * 100
+  return toCoordinates({ across: 0, along }).y
 }
 
 export function fitsOnPitch(y: number): boolean {
