@@ -14,7 +14,7 @@ export function isDesktopWidth(): boolean {
   return matchDesktopWidth().matches
 }
 
-function followDesktopWidth(onChange: () => void): () => void {
+export function followDesktopWidth(onChange: () => void): () => void {
   const query = matchDesktopWidth()
   query.addEventListener('change', onChange)
 

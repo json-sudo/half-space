@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
+import { useControlsScreen } from '../../controls-screen/useControlsScreen'
 import { useIsDesktopWidth } from '../../styles/breakpoint'
 import styles from './ButtonsOrMenu.module.scss'
 import { HeaderButton } from './HeaderButton'
@@ -12,8 +13,9 @@ type HeaderAction = {
   run: () => void
 }
 
-export function ButtonsOrMenu({ actions }: { actions: readonly HeaderAction[] }) {
+export function ButtonsOrMenu({ actions, hasModeCrashed }: { actions: readonly HeaderAction[]; hasModeCrashed: boolean }) {
   const isDesktop = useIsDesktopWidth()
+  const { settingsButtonRef, open } = useControlsScreen()
 
   if (isDesktop) {
     return actions.map(({ name, icon, isDisabled, run }) => <HeaderButton key={name} name={name} icon={icon} isDisabled={isDisabled} onPress={run} />)
@@ -21,7 +23,7 @@ export function ButtonsOrMenu({ actions }: { actions: readonly HeaderAction[] })
 
   return (
     <>
-      <HeaderButton name="Controls" icon={<ControlsIcon />} />
+      <HeaderButton ref={settingsButtonRef} name="Controls" icon={<ControlsIcon />} isDisabled={hasModeCrashed} onPress={open} />
       <MenuTrigger>
         <HeaderButton name="Menu" icon={<MenuIcon />} />
         <Popover className={styles['popover'] ?? ''} placement="bottom end">

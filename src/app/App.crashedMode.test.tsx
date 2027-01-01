@@ -44,8 +44,8 @@ function FakeFmMode() {
   )
 }
 
-function openAt(path: string) {
-  vi.stubGlobal('innerWidth', 1440)
+function openAt(path: string, windowWidth = 1440) {
+  vi.stubGlobal('innerWidth', windowWidth)
   const { hook, navigate } = memoryLocation({ path })
   render(
     <StrictMode>
@@ -60,6 +60,10 @@ function openAt(path: string) {
 
 function press(buttonName: string) {
   return userEvent.click(screen.getByRole('button', { name: buttonName }))
+}
+
+function settingsIcon(): HTMLElement {
+  return screen.getByRole('button', { name: 'Controls' })
 }
 
 function undoButton(): HTMLElement {
@@ -98,6 +102,18 @@ it('disables the header buttons of a mode that cannot be drawn', async () => {
 
   expect(screen.getByRole('alert')).toBeInTheDocument()
   expect(undoButton()).toHaveAttribute('aria-disabled', 'true')
+})
+
+it('disables the settings icon while a mode shows its crash message', async () => {
+  openAt('/', 390)
+  await press('Choose 4-4-2')
+  expect(settingsIcon()).not.toHaveAttribute('aria-disabled')
+
+  await press('Move the ball off the pitch')
+  expect(settingsIcon()).toHaveAttribute('aria-disabled', 'true')
+
+  await press('Try again')
+  expect(settingsIcon()).not.toHaveAttribute('aria-disabled')
 })
 
 it('leaves the other mode its header buttons', async () => {

@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { showPitch } from './showPitch'
 
 const DESKTOP = { width: 1440, height: 900 }
 const PITCH_PLAYERS = '[data-player]:not([aria-hidden])'
@@ -226,6 +227,7 @@ test('Undo, Redo and Clear work from the mobile header and menu', async ({ page 
   await expect(players).toHaveCount(10)
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('menuitem', { name: 'Clear' }).click()
+  await showPitch(page)
   await expect(players).toHaveCount(0)
 })
 

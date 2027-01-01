@@ -12,5 +12,5 @@ export function FmModeActions({ hasModeCrashed }: { hasModeCrashed: boolean }) {
     run: () => makeChange({ type: 'reset' }),
   }
 
-  return <ButtonsOrMenu actions={[reset]} />
+  return <ButtonsOrMenu actions={[reset]} hasModeCrashed={hasModeCrashed} />
 }

@@ -12,9 +12,18 @@ const modes = [
   { name: 'FM mode', path: '/fm', mobileButtons: ['Controls', 'Menu'], desktopButtons: ['Reset'] },
 ]
 
+async function closeControlsByKeyboard(page: Page) {
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
 async function openAtWidth(page: Page, path: string, width: number) {
   await page.setViewportSize({ width, height: 800 })
   await page.goto(path)
+  if (path === '/' && width < 1200) {
+    await closeControlsByKeyboard(page)
+  }
   await expect(page.getByRole('group', { name: 'Pitch' })).toBeVisible()
 }
 

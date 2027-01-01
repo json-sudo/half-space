@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Router } from 'wouter'
 import { memoryLocation } from 'wouter/memory-location'
 import { App } from './App'
@@ -17,6 +17,7 @@ vi.mock('../fm-mode/FmMode', () => ({
 }))
 
 function openAt(path: string) {
+  vi.stubGlobal('innerWidth', 1440)
   render(
     <Router hook={memoryLocation({ path }).hook}>
       <App />
@@ -27,6 +28,10 @@ function openAt(path: string) {
 beforeEach(() => {
   fmModeMock.isBroken = false
   document.title = ''
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
 it.each([

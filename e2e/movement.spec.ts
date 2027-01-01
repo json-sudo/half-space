@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { type Drawn, finishTransitions, listDurations, pauseTransitionsAsTheyStart, readPlayers, seekTransitions } from './transitions'
 
 const DURATION = 750
 const HALFWAY = DURATION / 2
 const SLOWED_DURATION = 8000
 // A slowed player covers a few pixels between two reads, while a jump would be dozens
 const MOST_DRIFT = 12
-
-type Drawn = { id: string; x: number; y: number; opacity: number }
 
 async function openOnDesktop(page: Page, path: string) {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -21,58 +20,6 @@ async function choose(page: Page, formationName: string) {
 async function chooseFromList(page: Page, formationName: string) {
   await choose(page, 'More')
   await page.getByRole('option', { name: formationName, exact: true }).click()
-}
-
-function pitch(page: Page) {
-  return page.getByRole('group', { name: 'Pitch' })
-}
-
-function readPlayers(page: Page): Promise<Drawn[]> {
-  return page.locator('[data-player]').evaluateAll((players) =>
-    players.map((player) => {
-      const { x, y, width, height } = player.getBoundingClientRect()
-
-      return {
-        id: player.getAttribute('data-player') ?? '',
-        x: x + width / 2,
-        y: y + height / 2,
-        opacity: Number(getComputedStyle(player).opacity),
-      }
-    }),
-  )
-}
-
-function pauseTransitionsAsTheyStart(page: Page) {
-  return pitch(page).evaluate((drawing) => {
-    drawing.addEventListener('transitionrun', () => drawing.getAnimations({ subtree: true }).forEach((animation) => animation.pause()))
-  })
-}
-
-async function seekTransitions(page: Page, time: number) {
-  await expect
-    .poll(() =>
-      pitch(page).evaluate((drawing) => {
-        const animations = drawing.getAnimations({ subtree: true })
-
-        return animations.length > 0 && animations.every(({ playState }) => playState === 'paused')
-      }),
-    )
-    .toBe(true)
-  await pitch(page).evaluate((drawing, currentTime) => {
-    for (const animation of drawing.getAnimations({ subtree: true })) {
-      animation.currentTime = currentTime
-    }
-  }, time)
-}
-
-function finishTransitions(page: Page) {
-  return pitch(page).evaluate((drawing) => drawing.getAnimations({ subtree: true }).forEach((animation) => animation.finish()))
-}
-
-function listDurations(page: Page) {
-  return pitch(page).evaluate((drawing) => [
-    ...new Set(drawing.getAnimations({ subtree: true }).map((animation) => animation.effect?.getTiming().duration)),
-  ])
 }
 
 function expectSameSpots(actual: Drawn[], expected: Drawn[]) {

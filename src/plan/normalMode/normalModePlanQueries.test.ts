@@ -11,6 +11,7 @@ import {
   countSubsSentToBench,
   findZoneInPlan,
   getPlayersOnPitch,
+  isEmptyPlan,
   listVisitingOrder,
 } from './normalModePlanQueries'
 import { movePlayer } from './playerChanges'
@@ -36,6 +37,26 @@ function idsOnPitch(plan: NormalModePlan) {
 
   return { myTeam: myTeam.map(({ id }) => id), opponent: opponent.map(({ id }) => id) }
 }
+
+describe('an empty plan', () => {
+  it('has no formation chosen and nobody on the pitch', () => {
+    expect(isEmptyPlan(deepFreeze(newPlan()))).toBe(true)
+  })
+
+  it.each<TeamId>(['myTeam', 'opponent'])('is not one with a formation for %s', (teamId) => {
+    expect(isEmptyPlan(deepFreeze(withFormationId(newPlan(), teamId, '4-3-3')))).toBe(false)
+  })
+
+  it.each(['my-team-starter-1', 'opponent-starter-1'])('is not one with %s on the pitch', (playerId) => {
+    expect(isEmptyPlan(deepFreeze(withPlayerAt(newPlan(), playerId, { x: 50, y: 50 })))).toBe(false)
+  })
+
+  it('can have players who are switched off', () => {
+    const plan = withPlayerAt(newPlan({ isOpponentOn: false }), 'opponent-starter-1', { x: 50, y: 50 })
+
+    expect(isEmptyPlan(deepFreeze(plan))).toBe(true)
+  })
+})
 
 describe('the players on the pitch', () => {
   it('include goalkeepers, starters and subs when all are switched on', () => {

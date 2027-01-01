@@ -1,4 +1,7 @@
 import { VisuallyHidden } from 'react-aria-components'
+import { ControlsScreen } from '../controls-screen/ControlsScreen'
+import { useControlsScreen } from '../controls-screen/useControlsScreen'
+import { useHeldWhileCovered } from '../controls-screen/useHeldWhileCovered'
 import { FormationPicker } from '../formations/FormationPicker'
 import { ModeLayout } from '../layout/ModeLayout'
 import { Pitch } from '../pitch/Pitch'
@@ -10,13 +13,18 @@ export function FmMode() {
   if (failedChange) {
     throw failedChange.error
   }
+  const { isOpen: isPitchCovered, closeThenFocusSettingsButton } = useControlsScreen()
+  const shownPlan = useHeldWhileCovered(plan, isPitchCovered)
 
   const formationPicker = (
     <FormationPicker
       mode="fm"
       heading="My team"
       chosenFormationId={plan.myTeam.formationId}
-      onChoose={(formationId) => makeChange({ type: 'chooseFormation', teamId: 'myTeam', formationId })}
+      onChoose={(formationId) => {
+        makeChange({ type: 'chooseFormation', teamId: 'myTeam', formationId })
+        closeThenFocusSettingsButton()
+      }}
     />
   )
 
@@ -26,8 +34,9 @@ export function FmMode() {
         <h1>FM mode</h1>
       </VisuallyHidden>
       <ModeLayout left={formationPicker} right={null}>
-        <Pitch players={listPitchPlayers(plan)} ball={null} />
+        <Pitch players={listPitchPlayers(shownPlan)} ball={null} />
       </ModeLayout>
+      <ControlsScreen>{formationPicker}</ControlsScreen>
     </>
   )
 }

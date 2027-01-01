@@ -138,6 +138,7 @@ describe('a new Normal mode plan', () => {
     { windowWidth: 1440, opponents: 0 },
   ])('has the opponent on only on mobile: $opponents opponents at $windowWidth px', async ({ windowWidth, opponents }) => {
     openAt('/', { windowWidth })
+    if (windowWidth < 1200) await press('Show pitch')
 
     await press('Choose 4-4-2 for the opponent')
 
@@ -149,6 +150,7 @@ describe('a new Normal mode plan', () => {
     vi.stubGlobal('innerWidth', 390)
 
     goTo('/')
+    await press('Show pitch')
     await press('Choose 4-4-2 for the opponent')
 
     expect(countPlayersOnPitch('opponent')).toBe(10)
@@ -160,6 +162,7 @@ describe('a new Normal mode plan', () => {
 
     goTo('/fm')
     goTo('/')
+    await press('Show pitch')
     await press('Choose 4-4-2 for the opponent')
 
     expect(countPlayersOnPitch('opponent')).toBe(0)

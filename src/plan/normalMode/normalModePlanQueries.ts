@@ -35,11 +35,22 @@ export function findZoneInPlan({ attackingTeam }: NormalModePlan, coordinates: P
   return findZone(attackingTeam === 'myTeam' ? coordinates : moveToOtherEnd(coordinates))
 }
 
-export function canReset(plan: NormalModePlan): boolean {
-  const { myTeam, opponent } = getPlayersOnPitch(plan)
-  const hasFormation = plan.myTeam.formationId !== null || plan.opponent.formationId !== null
+function hasAnyFormation({ myTeam, opponent }: NormalModePlan): boolean {
+  return myTeam.formationId !== null || opponent.formationId !== null
+}
 
-  return hasFormation && myTeam.length + opponent.length > 0
+function isAnyoneOnPitch(plan: NormalModePlan): boolean {
+  const { myTeam, opponent } = getPlayersOnPitch(plan)
+
+  return myTeam.length + opponent.length > 0
+}
+
+export function canReset(plan: NormalModePlan): boolean {
+  return hasAnyFormation(plan) && isAnyoneOnPitch(plan)
+}
+
+export function isEmptyPlan(plan: NormalModePlan): boolean {
+  return !hasAnyFormation(plan) && !isAnyoneOnPitch(plan)
 }
 
 export function areBothTeamsOnPitch(plan: NormalModePlan): boolean {
