@@ -6,12 +6,12 @@ import { openHeaderAt, press, textOf } from './testHelpers'
 const UNDO_KEYS = ['{Control>}z{/Control}', '{Meta>}z{/Meta}']
 const REDO_KEYS = ['{Control>}{Shift>}z{/Shift}{/Control}', '{Meta>}{Shift>}Z{/Shift}{/Meta}']
 
-function appendToPage(html: string): Element {
+function appendToPage(html: string): HTMLElement {
   const holder = document.createElement('div')
   holder.innerHTML = html
   document.body.append(holder)
   const element = holder.firstElementChild
-  if (!element) {
+  if (!(element instanceof HTMLElement)) {
     throw new Error(`No element in ${html}`)
   }
 
@@ -66,6 +66,7 @@ describe('the undo and redo shortcuts in Normal mode', () => {
       openHeaderAt('/')
       await press('Choose 4-4-2')
       const element = appendToPage(field)
+      element.focus()
 
       const isLeftToBrowser = fireEvent.keyDown(element, { key: 'z', ctrlKey: true })
 
@@ -78,6 +79,7 @@ describe('the undo and redo shortcuts in Normal mode', () => {
     openHeaderAt('/')
     await press('Choose 4-4-2')
     const checkbox = appendToPage('<input type="checkbox" />')
+    checkbox.focus()
 
     fireEvent.keyDown(checkbox, { key: 'z', ctrlKey: true })
 

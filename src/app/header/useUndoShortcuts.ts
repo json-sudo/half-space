@@ -7,8 +7,8 @@ function isUndoOrRedoKeys({ key, ctrlKey, metaKey, altKey }: KeyboardEvent): boo
   return key.toLowerCase() === 'z' && (ctrlKey || metaKey) && !altKey
 }
 
-function isTypingIn(target: EventTarget | null): boolean {
-  return target instanceof Element && target.matches(TAKES_TYPING)
+function isTypingFieldFocused(): boolean {
+  return document.activeElement?.matches(TAKES_TYPING) ?? false
 }
 
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 export function useUndoShortcuts({ isOn, undo, redo }: Props): void {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (!isOn || !isUndoOrRedoKeys(event) || isTypingIn(event.target) || document.querySelector(OPEN_OVERLAY)) return
+      if (!isOn || !isUndoOrRedoKeys(event) || isTypingFieldFocused() || document.querySelector(OPEN_OVERLAY)) return
       event.preventDefault()
       if (event.shiftKey) {
         redo()
