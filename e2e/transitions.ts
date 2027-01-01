@@ -37,7 +37,16 @@ export async function seekTransitions(page: Page, time: number) {
       }),
     )
     .toBe(true)
-  await pitchDrawing(page).evaluate((drawing, currentTime) => {
+  await setTransitionTimes(page, time)
+}
+
+export async function skipRunningTransitionsTo(page: Page, time: number) {
+  await expect.poll(() => pitchDrawing(page).evaluate((drawing) => drawing.getAnimations({ subtree: true }).length)).toBeGreaterThan(0)
+  await setTransitionTimes(page, time)
+}
+
+function setTransitionTimes(page: Page, time: number) {
+  return pitchDrawing(page).evaluate((drawing, currentTime) => {
     for (const animation of drawing.getAnimations({ subtree: true })) {
       animation.currentTime = currentTime
     }

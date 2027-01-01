@@ -1,10 +1,19 @@
 import { expect, test, type Page } from '@playwright/test'
-import { type Drawn, finishTransitions, listDurations, pauseTransitionsAsTheyStart, readPlayers, seekTransitions } from './transitions'
+import {
+  type Drawn,
+  finishTransitions,
+  listDurations,
+  pauseTransitionsAsTheyStart,
+  readPlayers,
+  seekTransitions,
+  skipRunningTransitionsTo,
+} from './transitions'
 
 const DURATION = 750
 const HALFWAY = DURATION / 2
-const SLOWED_DURATION = 8000
-// A slowed player covers a few pixels between two reads, while a jump would be dozens
+// So long that players barely creep between two reads, however slow the machine is
+const SLOWED_DURATION = 600_000
+// A slowed player covers under a pixel between two reads, while a jump would be dozens
 const MOST_DRIFT = 12
 
 async function openOnDesktop(page: Page, path: string) {
@@ -73,7 +82,7 @@ test('a second change halfway through starts from where the players are', async 
   await page.addStyleTag({ content: `svg { --transition-duration: ${SLOWED_DURATION}ms !important; }` })
   const before = await readPlayers(page)
   await chooseFromList(page, '4-4-2')
-  await page.waitForTimeout(SLOWED_DURATION / 2)
+  await skipRunningTransitionsTo(page, SLOWED_DURATION / 2)
   const justBefore = await readPlayers(page)
 
   await choose(page, '4-3-3')
