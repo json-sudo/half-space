@@ -1,0 +1,19 @@
+.transition {
+  transition:
+    transform var(--transition-duration) ease-in-out,
+    opacity var(--transition-duration) ease-in-out;
+
+  &[data-presence='arriving'] {
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  &[data-presence='leaving'] {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

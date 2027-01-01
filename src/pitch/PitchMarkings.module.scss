@@ -1,0 +1,18 @@
+.grass {
+  fill: var(--pitch);
+}
+
+.stripe {
+  fill: var(--pitch2);
+}
+
+.lines {
+  fill: none;
+  stroke: var(--pitch-line);
+  stroke-width: 0.55px;
+}
+
+.spot {
+  fill: var(--pitch-line);
+  stroke: none;
+}

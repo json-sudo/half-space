@@ -1,0 +1,26 @@
+$short-window-height: 500px;
+
+.frame {
+  position: relative;
+  align-self: stretch;
+  flex: 1;
+  min-height: 0;
+
+  @media (height < $short-window-height) {
+    flex: none;
+  }
+}
+
+.pitch {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+
+  @media (height < $short-window-height) {
+    position: static;
+    height: auto;
+  }
+}

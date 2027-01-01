@@ -1,0 +1,16 @@
+@use '../styles/breakpoint' as *;
+
+.name {
+  fill: var(--ink);
+  stroke: var(--ui);
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-weight: 600;
+  text-anchor: middle;
+  transform: translate(var(--mobile-name-x), var(--mobile-name-y));
+
+  @include desktop {
+    transform: translate(var(--desktop-name-x), var(--desktop-name-y));
+  }
+}

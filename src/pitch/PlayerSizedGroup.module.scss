@@ -1,0 +1,9 @@
+@use '../styles/breakpoint' as *;
+
+.playerSized {
+  transform: scale(var(--mobile-player-scale));
+
+  @include desktop {
+    transform: scale(var(--desktop-player-scale));
+  }
+}

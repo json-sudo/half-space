@@ -14,6 +14,12 @@ body {
     sans-serif;
 }
 
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 h1,
 p {
   margin: 0;
