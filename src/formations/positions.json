@@ -4,6 +4,7 @@
       "normal": "GK",
       "fm": "GK"
     },
+    "spokenName": "goalkeeper",
     "line": "defence",
     "yCoordinates": {
       "inPossession": 9,
@@ -18,6 +19,7 @@
       "normal": "FB",
       "fm": "DL"
     },
+    "spokenName": "left back",
     "line": "defence",
     "yCoordinates": {
       "inPossession": 31,
@@ -32,6 +34,7 @@
       "normal": "CB",
       "fm": "DC"
     },
+    "spokenName": "centre back",
     "line": "defence",
     "yCoordinates": {
       "inPossession": 27,
@@ -48,6 +51,7 @@
       "normal": "FB",
       "fm": "DR"
     },
+    "spokenName": "right back",
     "line": "defence",
     "yCoordinates": {
       "inPossession": 31,
@@ -62,6 +66,7 @@
       "normal": "WB",
       "fm": "WBL"
     },
+    "spokenName": "left wing back",
     "line": "defence",
     "yCoordinates": {
       "inPossession": 36,
@@ -76,6 +81,7 @@
       "normal": "WB",
       "fm": "WBR"
     },
+    "spokenName": "right wing back",
     "line": "defence",
     "yCoordinates": {
       "inPossession": 36,
@@ -90,6 +96,7 @@
       "normal": "DM",
       "fm": "DM"
     },
+    "spokenName": "defensive midfielder",
     "line": "midfield",
     "yCoordinates": {
       "inPossession": 44,
@@ -106,6 +113,7 @@
       "normal": "LM",
       "fm": "ML"
     },
+    "spokenName": "left midfielder",
     "line": "midfield",
     "yCoordinates": {
       "inPossession": 62,
@@ -120,6 +128,7 @@
       "normal": "CM",
       "fm": "MC"
     },
+    "spokenName": "central midfielder",
     "line": "midfield",
     "yCoordinates": {
       "inPossession": 56,
@@ -136,6 +145,7 @@
       "normal": "RM",
       "fm": "MR"
     },
+    "spokenName": "right midfielder",
     "line": "midfield",
     "yCoordinates": {
       "inPossession": 62,
@@ -150,6 +160,7 @@
       "normal": "LW",
       "fm": "AML"
     },
+    "spokenName": "left winger",
     "line": "attack",
     "yCoordinates": {
       "inPossession": 71,
@@ -164,6 +175,7 @@
       "normal": "CAM",
       "fm": "AMC"
     },
+    "spokenName": "attacking midfielder",
     "line": "attack",
     "yCoordinates": {
       "inPossession": 68,
@@ -180,6 +192,7 @@
       "normal": "RW",
       "fm": "AMR"
     },
+    "spokenName": "right winger",
     "line": "attack",
     "yCoordinates": {
       "inPossession": 71,
@@ -194,6 +207,7 @@
       "normal": "ST",
       "fm": "ST"
     },
+    "spokenName": "striker",
     "line": "attack",
     "yCoordinates": {
       "inPossession": 81,

@@ -1,5 +1,5 @@
 import type { PitchCoordinates } from '../formations/startingCoordinates'
-import { PITCH_LENGTH, PITCH_WIDTH } from './pitchSize'
+import { PITCH_LENGTH, PITCH_WIDTH } from './pitchMeasurements'
 
 type Target = { targetIndex: number; coordinates: PitchCoordinates }
 

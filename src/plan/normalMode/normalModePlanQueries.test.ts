@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import type { PositionId } from '../../formations/schemas'
+import { moveToOtherEnd, toCoordinates } from '../pitchMeasurements'
 import { deepFreeze } from '../testHelpers'
 import type { TeamId } from '../teamId'
 import { createNormalModePlan, type NormalModePlan, type NormalModePlayer, type NormalModeTeam } from './normalModePlan'
 import type { NormalModeChange } from './normalModeChange'
-import { canReset, countStartersNeededToSwitch, countSubsSentToBench, getPlayersOnPitch } from './normalModePlanQueries'
+import {
+  canReset,
+  countStartersNeededToSwitch,
+  countSubsSentToBench,
+  findZoneInPlan,
+  getPlayersOnPitch,
+  listVisitingOrder,
+} from './normalModePlanQueries'
 import { movePlayer } from './playerChanges'
-import { newPlan, withFormationId } from './testHelpers'
+import { newPlan, withFormationId, withPlayerAt } from './testHelpers'
+import { updatePlayer } from './teamUpdates'
 
 function onPitch(player: NormalModePlayer): NormalModePlayer {
   return { ...player, coordinates: { x: 50, y: 50 } }
@@ -156,5 +166,83 @@ describe('the subs sent to the bench', () => {
     { type: 'clear' },
   ])('are none for the change $type', (change) => {
     expect(countSubsSentToBench(fullTeamsWithFormation(), change)).toBe(0)
+  })
+})
+
+describe.each([
+  { across: 13.85, along: 35, strip: 'leftHalfSpace', third: 'defensive' },
+  { across: 24.85, along: 70, strip: 'centre', third: 'middle' },
+  { across: 43.15, along: 35, strip: 'centre', third: 'defensive' },
+  { across: 54.15, along: 70, strip: 'rightHalfSpace', third: 'middle' },
+])('the zone on the edges $across metres across and $along along, from my team’s side', ({ across, along, strip, third }) => {
+  const fromMySide = toCoordinates({ across, along })
+
+  it('is found when my team attacks', () => {
+    const plan = deepFreeze(newPlan({ attackingTeam: 'myTeam' }))
+
+    expect(findZoneInPlan(plan, fromMySide)).toEqual({ strip, third })
+  })
+
+  it('is the same when the opponent attacks and the plan sees the spot from their side', () => {
+    const plan = deepFreeze(newPlan({ attackingTeam: 'opponent' }))
+
+    expect(findZoneInPlan(plan, moveToOtherEnd(fromMySide))).toEqual({ strip, third })
+  })
+})
+
+function withPosition(plan: NormalModePlan, playerId: string, position: PositionId, indexFromLeft = 0): NormalModePlan {
+  return updatePlayer(withPlayerAt(plan, playerId, { x: 50, y: 50 }), playerId, (player) => ({
+    ...player,
+    position: { position, indexFromLeft },
+  }))
+}
+
+function planWithABackLine(): NormalModePlan {
+  const withStriker = withPosition(newPlan({ hasGoalkeepers: true }), 'my-team-starter-1', 'ST')
+  const withRightCentreBack = withPosition(withStriker, 'my-team-starter-2', 'DC', 1)
+  const withLeftCentreBack = withPosition(withRightCentreBack, 'my-team-starter-3', 'DC', 0)
+  const withWingBack = withPosition(withLeftCentreBack, 'my-team-starter-4', 'WBL')
+
+  return withPosition(withWingBack, 'my-team-goalkeeper', 'GK')
+}
+
+const backLineOrder = ['my-team-goalkeeper', 'my-team-starter-4', 'my-team-starter-3', 'my-team-starter-2', 'my-team-starter-1']
+
+describe('the order players are visited in', () => {
+  it('goes from the goalkeeper up, left to right', () => {
+    expect(listVisitingOrder(deepFreeze(planWithABackLine()))).toEqual(backLineOrder)
+  })
+
+  it('stays the same when a player is dragged', () => {
+    const dragged = movePlayer(planWithABackLine(), { playerId: 'my-team-starter-4', coordinates: { x: 99, y: 99 } })
+
+    expect(listVisitingOrder(deepFreeze(dragged))).toEqual(backLineOrder)
+  })
+
+  it('puts players with no position last, by their bench numbers', () => {
+    const noPositionIds = ['my-team-sub-2', 'my-team-sub-1', 'my-team-starter-7', 'my-team-starter-5', 'my-team-goalkeeper']
+    const start = withPosition(newPlan({ hasGoalkeepers: true, numberOfSubs: 9 }), 'my-team-starter-9', 'ST')
+    const plan = noPositionIds.reduce((current, playerId) => withPlayerAt(current, playerId, { x: 50, y: 50 }), start)
+
+    expect(listVisitingOrder(deepFreeze(plan))).toEqual([
+      'my-team-starter-9',
+      'my-team-goalkeeper',
+      'my-team-starter-5',
+      'my-team-starter-7',
+      'my-team-sub-1',
+      'my-team-sub-2',
+    ])
+  })
+
+  it('takes my whole team before the opponent', () => {
+    const plan = withPosition(withPosition(newPlan(), 'opponent-starter-1', 'DL'), 'my-team-starter-1', 'ST')
+
+    expect(listVisitingOrder(deepFreeze(plan))).toEqual(['my-team-starter-1', 'opponent-starter-1'])
+  })
+
+  it('leaves out everyone who is not on the pitch', () => {
+    const plan = withPosition(newPlan({ isOpponentOn: false }), 'opponent-starter-1', 'DL')
+
+    expect(listVisitingOrder(deepFreeze(plan))).toEqual([])
   })
 })

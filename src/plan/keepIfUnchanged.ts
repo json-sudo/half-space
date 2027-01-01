@@ -1,4 +1,4 @@
-function hasSameContents(first: unknown, second: unknown): boolean {
+export function hasSameContents(first: unknown, second: unknown): boolean {
   if (first === second) return true
   if (typeof first !== 'object' || typeof second !== 'object' || first === null || second === null) return false
 

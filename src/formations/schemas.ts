@@ -8,6 +8,7 @@ const percentage = z.number().min(0).max(100)
 
 const positionSchema = z.strictObject({
   labels: z.strictObject({ normal: z.string().min(1), fm: positionIdSchema }),
+  spokenName: z.string().min(1),
   line: z.enum(['defence', 'midfield', 'attack']),
   yCoordinates: z.strictObject({
     inPossession: percentage,
