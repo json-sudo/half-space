@@ -1,4 +1,4 @@
-$turn-duration: 0.2s;
+$turn-duration: 0.25s;
 
 .caret {
   width: 1.125rem;
@@ -8,7 +8,7 @@ $turn-duration: 0.2s;
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: transform $turn-duration ease-in-out;
+  transition: transform $turn-duration ease-out;
 
   [aria-expanded='true'] > & {
     transform: rotate(180deg);

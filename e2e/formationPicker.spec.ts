@@ -88,7 +88,8 @@ function readCaretDirection(page: Page) {
 test('the caret on More turns to point up while the list is open', async ({ page }) => {
   await openOnDesktop(page, '/')
   const caret = moreOrChosenButton(page).locator('svg')
-  await expect(caret).toHaveCSS('transition-duration', '0.2s')
+  await expect(caret).toHaveCSS('transition-duration', '0.25s')
+  await expect(caret).toHaveCSS('transition-timing-function', 'ease-out')
   expect(await readCaretDirection(page)).toBe('down')
 
   await moreOrChosenButton(page).click()
