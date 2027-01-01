@@ -1,14 +1,17 @@
 import { Pitch } from '../pitch/Pitch'
-import { createFmModePlan } from '../plan/fmMode/fmModePlan'
 import { listPitchPlayers } from './listPitchPlayers'
-
-const newPlan = createFmModePlan()
+import { useFmModePlan } from './useFmModePlan'
 
 export function FmMode() {
+  const { plan, failedChange } = useFmModePlan()
+  if (failedChange) {
+    throw failedChange.error
+  }
+
   return (
     <>
       <h1>FM mode</h1>
-      <Pitch players={listPitchPlayers(newPlan)} ball={null} />
+      <Pitch players={listPitchPlayers(plan)} ball={null} />
     </>
   )
 }

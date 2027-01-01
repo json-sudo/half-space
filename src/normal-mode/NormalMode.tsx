@@ -1,14 +1,18 @@
 import { Pitch } from '../pitch/Pitch'
-import { createNormalModePlan } from '../plan/normalMode/normalModePlan'
 import { listPitchPlayers } from './listPitchPlayers'
-
-const newPlan = createNormalModePlan({ isOpponentOn: false })
+import { useNormalModePlan } from './useNormalModePlan'
 
 export function NormalMode() {
+  const { history, failedChange } = useNormalModePlan()
+  if (failedChange) {
+    throw failedChange.error
+  }
+  const { plan } = history
+
   return (
     <>
       <h1>Normal mode</h1>
-      <Pitch players={listPitchPlayers(newPlan)} ball={newPlan.ball} />
+      <Pitch players={listPitchPlayers(plan)} ball={plan.ball} />
     </>
   )
 }
