@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toNameLines } from './toNameLines'
 
 const family = '\u{1F468}\u200D\u{1F469}\u200D\u{1F467}'
@@ -60,5 +60,31 @@ describe('the lines a name is written on', () => {
 
   it('treats several spaces together as one place to wrap', () => {
     expect(toNameLines('Gabriel   Magalhaes')).toEqual(['Gabriel', 'Magalhaes'])
+  })
+})
+
+async function loadWithoutSegmenter() {
+  vi.stubGlobal('Intl', {})
+  vi.resetModules()
+
+  return (await import('./toNameLines')).toNameLines
+}
+
+describe('in a browser with no Intl.Segmenter', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('still shortens and wraps a name', async () => {
+    const toNameLinesThere = await loadWithoutSegmenter()
+
+    expect(toNameLinesThere('Trent Alexander-Arnold')).toEqual(['Trent', 'Alexander-Arno…'])
+  })
+
+  it('never cuts a single emoji in half', async () => {
+    const toNameLinesThere = await loadWithoutSegmenter()
+    const start = 'a'.repeat(19)
+
+    expect(toNameLinesThere(`${start}\u{1F600}bb`)).toEqual([`${start}\u{1F600}…`])
   })
 })

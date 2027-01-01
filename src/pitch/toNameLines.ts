@@ -1,9 +1,12 @@
 const MOST_CHARACTERS_SHOWN = 20
 const MOST_CHARACTERS_ON_ONE_LINE = 14
 
-const graphemeSplitter = new Intl.Segmenter()
+// Firefox before 125 has no Segmenter, and using it without looking leaves the whole site blank
+const graphemeSplitter = 'Segmenter' in Intl ? new Intl.Segmenter() : null
 
 function listCharacters(text: string): string[] {
+  if (!graphemeSplitter) return Array.from(text)
+
   return Array.from(graphemeSplitter.segment(text), ({ segment }) => segment)
 }
 
