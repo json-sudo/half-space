@@ -3,6 +3,9 @@ import { toPlayerName } from '../playerName'
 import type { NormalModePlan, NormalModePlayer } from './normalModePlan'
 import { sendToBench, updatePlayer } from './teamUpdates'
 
+// Moving out and back can leave a rounding error, which nobody can see
+const TOLERANCE = 1e-9
+
 function isOnScale(coordinate: number): boolean {
   return coordinate >= 0 && coordinate <= 100
 }
@@ -13,8 +16,12 @@ function assertOnPitch({ x, y }: PitchCoordinates): void {
   }
 }
 
-function isStandingAt(player: NormalModePlayer, { x, y }: PitchCoordinates): boolean {
-  return player.coordinates?.x === x && player.coordinates.y === y
+function isSameSpot(first: PitchCoordinates, second: PitchCoordinates): boolean {
+  return Math.abs(first.x - second.x) < TOLERANCE && Math.abs(first.y - second.y) < TOLERANCE
+}
+
+function isStandingAt(player: NormalModePlayer, coordinates: PitchCoordinates): boolean {
+  return player.coordinates !== null && isSameSpot(player.coordinates, coordinates)
 }
 
 export function movePlayer(plan: NormalModePlan, { playerId, coordinates }: { playerId: string; coordinates: PitchCoordinates }): NormalModePlan {
@@ -30,7 +37,7 @@ export function takePlayerOff(plan: NormalModePlan, { playerId }: { playerId: st
 export function moveBall(plan: NormalModePlan, { coordinates }: { coordinates: PitchCoordinates }): NormalModePlan {
   assertOnPitch(coordinates)
 
-  return { ...plan, ball: coordinates }
+  return isSameSpot(plan.ball, coordinates) ? plan : { ...plan, ball: coordinates }
 }
 
 export function namePlayer(plan: NormalModePlan, { playerId, typedName }: { playerId: string; typedName: string }): NormalModePlan {

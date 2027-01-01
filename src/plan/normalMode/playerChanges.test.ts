@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { moveByMetres } from '../pitchMeasurements'
 import { deepFreeze } from '../testHelpers'
 import type { NormalModePlan } from './normalModePlan'
 import { moveBall, movePlayer, namePlayer, takePlayerOff } from './playerChanges'
-import { findPlayer, newPlan } from './testHelpers'
+import { findPlayer, newPlan, withPlayerAt } from './testHelpers'
 
 const striker = { position: 'ST', indexFromLeft: 0 } as const
 
@@ -38,6 +39,17 @@ describe('moving a player', () => {
 
     const after = movePlayer(before, { playerId: 'my-team-starter-1', coordinates: { x: 50, y: 81 } })
 
+    expect(after).toEqual(before)
+  })
+
+  it('changes nothing when they are dropped back where they stood with only a rounding error', () => {
+    const start = { x: 31, y: 27 }
+    const before = deepFreeze(withPlayerAt(newPlan(), 'my-team-starter-1', start))
+    const outAndBack = moveByMetres(moveByMetres(start, { across: 2, along: 0 }), { across: -2, along: 0 })
+
+    const after = movePlayer(before, { playerId: 'my-team-starter-1', coordinates: outAndBack })
+
+    expect(outAndBack).not.toEqual(start)
     expect(after).toEqual(before)
   })
 
@@ -82,6 +94,17 @@ describe('taking a player off', () => {
 describe('moving the ball', () => {
   it('puts it where the user chose', () => {
     expect(moveBall(planWithStriker(), { coordinates: { x: 10, y: 90 } }).ball).toEqual({ x: 10, y: 90 })
+  })
+
+  it('changes nothing when it is dropped back where it was with only a rounding error', () => {
+    const start = { x: 31, y: 27 }
+    const before = deepFreeze(newPlan({ ball: start }))
+    const outAndBack = moveByMetres(moveByMetres(start, { across: 2, along: 0 }), { across: -2, along: 0 })
+
+    const after = moveBall(before, { coordinates: outAndBack })
+
+    expect(outAndBack).not.toEqual(start)
+    expect(after).toEqual(before)
   })
 
   it('refuses coordinates off the pitch', () => {

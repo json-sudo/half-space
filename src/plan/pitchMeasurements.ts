@@ -2,6 +2,8 @@ import type { PitchCoordinates } from '../formations/startingCoordinates'
 
 export const PITCH_WIDTH = 68
 export const PITCH_LENGTH = 105
+export const PENALTY_AREA_WIDTH = 40.3
+export const SIX_YARD_BOX_WIDTH = 18.3
 
 export type PitchMetres = { across: number; along: number }
 

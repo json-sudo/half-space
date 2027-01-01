@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest'
+import { drawFirst, followPlayers, forgetPlayer, type DrawnPlayer } from './followPlayers'
+import type { PitchPlayer } from './Player'
+
+const saka: PitchPlayer = { id: 'saka', team: 'myTeam', isGoalkeeper: false, label: 'RW', name: 'Saka', coordinates: { x: 85, y: 70 } }
+const rice: PitchPlayer = { ...saka, id: 'rice', label: 'DM', name: 'Rice', coordinates: { x: 50, y: 30 } }
+
+function summarise(drawn: readonly DrawnPlayer[]) {
+  return drawn.map(({ id, presence }) => `${id} ${presence}`)
+}
+
+describe('the first drawing', () => {
+  it('has every player staying, so nobody fades in', () => {
+    expect(summarise(drawFirst([saka, rice]))).toEqual(['rice staying', 'saka staying'])
+  })
+})
+
+describe('following the players', () => {
+  it('draws them in the same order however the list is ordered, so no transition is cut off', () => {
+    const drawn = drawFirst([saka, rice])
+
+    expect(followPlayers(drawn, [rice, saka])).toEqual(followPlayers(drawn, [saka, rice]))
+    expect(summarise(followPlayers(drawn, [rice, saka]))).toEqual(['rice staying', 'saka staying'])
+  })
+
+  it('takes the newest details of a player who stays', () => {
+    const moved = { ...saka, coordinates: { x: 10, y: 20 } }
+
+    expect(followPlayers(drawFirst([saka]), [moved])).toEqual([{ ...moved, presence: 'staying' }])
+  })
+
+  it('has a new player arriving, and only until the next change', () => {
+    const arrived = followPlayers(drawFirst([saka]), [saka, rice])
+
+    expect(summarise(arrived)).toEqual(['rice arriving', 'saka staying'])
+    expect(summarise(followPlayers(arrived, [saka, rice]))).toEqual(['rice staying', 'saka staying'])
+  })
+
+  it('keeps a player who is gone as leaving, where they were last drawn', () => {
+    const drawn = followPlayers(drawFirst([saka, rice]), [rice])
+
+    expect(drawn[1]).toEqual({ ...saka, presence: 'leaving' })
+    expect(summarise(followPlayers(drawn, [rice]))).toEqual(['rice staying', 'saka leaving'])
+  })
+
+  it('has a player who comes back before they are forgotten staying', () => {
+    const leaving = followPlayers(drawFirst([saka]), [])
+
+    expect(summarise(followPlayers(leaving, [saka]))).toEqual(['saka staying'])
+  })
+})
+
+describe('forgetting a player', () => {
+  it('removes them once they have left', () => {
+    const drawn = followPlayers(drawFirst([saka, rice]), [rice])
+
+    expect(summarise(forgetPlayer(drawn, 'saka'))).toEqual(['rice staying'])
+  })
+
+  it('keeps them if they have come back', () => {
+    expect(summarise(forgetPlayer(drawFirst([saka]), 'saka'))).toEqual(['saka staying'])
+  })
+})
