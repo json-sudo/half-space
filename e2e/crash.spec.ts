@@ -10,17 +10,17 @@ function breakTheWidthCheck(page: Page) {
 }
 
 function breakDrawingFmMode(page: Page) {
-  return page.addInitScript(() => {
+  return page.addInitScript((elementOnlyThePitchDraws) => {
     const createElement = document.createElementNS.bind(document)
     Object.defineProperty(document, 'createElementNS', {
       value: (namespace: string, name: string) => {
-        if (name === 'circle' && location.pathname === '/fm') {
+        if (name === elementOnlyThePitchDraws && location.pathname === '/fm') {
           throw new Error('forced crash')
         }
         return createElement(namespace, name)
       },
     })
-  })
+  }, 'rect')
 }
 
 async function expectNoAccessibilityProblems(page: Page) {

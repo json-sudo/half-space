@@ -7,6 +7,7 @@ type Props = {
   hasOwnMain?: boolean
   warning?: string | null
   onTryAgain?: () => void
+  onCrashChange?: (hasCrashed: boolean) => void
 }
 type State = { hasCrashed: boolean }
 
@@ -15,6 +16,20 @@ export class CrashBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(): State {
     return { hasCrashed: true }
+  }
+
+  override componentDidMount() {
+    this.props.onCrashChange?.(this.state.hasCrashed)
+  }
+
+  override componentDidUpdate(_previousProps: Props, previousState: State) {
+    if (previousState.hasCrashed !== this.state.hasCrashed) {
+      this.props.onCrashChange?.(this.state.hasCrashed)
+    }
+  }
+
+  override componentWillUnmount() {
+    this.props.onCrashChange?.(false)
   }
 
   tryAgain = () => {

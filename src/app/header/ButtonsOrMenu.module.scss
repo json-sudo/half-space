@@ -1,0 +1,41 @@
+.popover {
+  min-width: 10.625rem;
+  padding: 0.375rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  background: var(--ui);
+  box-shadow: 0 10px 24px var(--shadow);
+}
+
+.menu {
+  outline: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &[data-focused] {
+    background: var(--ui2);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+
+    &[data-hovered] {
+      background: none;
+    }
+
+    > * {
+      opacity: 0.4;
+    }
+  }
+}

@@ -56,3 +56,42 @@ it('says what "Try again" will lose, and does that before bringing the content b
   expect(startOver).toHaveBeenCalledOnce()
   expect(screen.getByRole('heading', { name: 'Normal mode' })).toBeInTheDocument()
 })
+
+it('reports when its message appears and goes', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  let isBroken = false
+  function Mode() {
+    if (isBroken) {
+      throw new Error('broken')
+    }
+    return <h1>Normal mode</h1>
+  }
+  const reportCrash = vi.fn()
+  const { rerender, unmount } = render(
+    <CrashBoundary onCrashChange={reportCrash}>
+      <Mode />
+    </CrashBoundary>,
+  )
+  expect(reportCrash).toHaveBeenLastCalledWith(false)
+
+  isBroken = true
+  rerender(
+    <CrashBoundary onCrashChange={reportCrash}>
+      <Mode />
+    </CrashBoundary>,
+  )
+  expect(reportCrash).toHaveBeenLastCalledWith(true)
+
+  isBroken = false
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(reportCrash).toHaveBeenLastCalledWith(false)
+
+  isBroken = true
+  rerender(
+    <CrashBoundary onCrashChange={reportCrash}>
+      <Mode />
+    </CrashBoundary>,
+  )
+  unmount()
+  expect(reportCrash).toHaveBeenLastCalledWith(false)
+})

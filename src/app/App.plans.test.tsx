@@ -13,7 +13,7 @@ import { normalModePage } from './pages'
 
 const drawing = vi.hoisted(() => ({ isBroken: false }))
 
-vi.mock('./Header', () => ({ Header: () => <PlanControls /> }))
+vi.mock('./header/Header', () => ({ Header: () => <PlanControls /> }))
 
 vi.mock('../pitch/Pitch', async (importOriginal) => {
   const original = await importOriginal<{ Pitch: typeof Pitch }>()

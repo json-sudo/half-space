@@ -12,7 +12,13 @@ function matchMediaByWidth(query: string) {
     throw new Error(`The matchMedia stand-in only answers min-width queries, not ${query}`)
   }
 
-  return { matches: window.innerWidth >= Number(minWidth) }
+  return {
+    get matches() {
+      return window.innerWidth >= Number(minWidth)
+    },
+    addEventListener: (_type: 'change', listener: () => void) => window.addEventListener('resize', listener),
+    removeEventListener: (_type: 'change', listener: () => void) => window.removeEventListener('resize', listener),
+  }
 }
 
 Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: matchMediaByWidth })

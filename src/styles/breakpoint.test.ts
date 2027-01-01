@@ -1,5 +1,7 @@
+import { renderHook } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import { isDesktopWidth } from './breakpoint'
+import { resizeWindowTo } from '../testResizeWindow'
+import { isDesktopWidth, useIsDesktopWidth } from './breakpoint'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -14,4 +16,16 @@ it.each([
   vi.stubGlobal('innerWidth', width)
 
   expect(isDesktopWidth()).toBe(isDesktop)
+})
+
+it('follows the window as its width changes', () => {
+  vi.stubGlobal('innerWidth', 1199)
+  const { result } = renderHook(() => useIsDesktopWidth())
+  expect(result.current).toBe(false)
+
+  resizeWindowTo(1200)
+  expect(result.current).toBe(true)
+
+  resizeWindowTo(390)
+  expect(result.current).toBe(false)
 })

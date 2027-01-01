@@ -9,16 +9,18 @@ type Props = {
   failedChange: FailedChange | null
   dismissFailedChange: () => void
   startOver: () => void
+  onCrashChange: (hasCrashed: boolean) => void
   children: ReactNode
 }
 
-export function ModeScreen({ page, failedChange, dismissFailedChange, startOver, children }: Props) {
+export function ModeScreen({ page, failedChange, dismissFailedChange, startOver, onCrashChange, children }: Props) {
   usePageTitle(page.name)
 
   return (
     <CrashBoundary
       warning={failedChange ? null : `Trying again starts ${page.name} afresh.`}
       onTryAgain={failedChange ? dismissFailedChange : startOver}
+      onCrashChange={onCrashChange}
     >
       {children}
     </CrashBoundary>
