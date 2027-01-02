@@ -5,9 +5,11 @@ import { PlayerPanel } from './PlayerPanel'
 import { usePlayerSelection } from './usePlayerSelection'
 
 type Props = Pick<ComponentProps<typeof Pitch>, 'players' | 'ball' | 'attackingTeam' | 'visitingOrder'> &
-  Pick<ComponentProps<typeof ModeLayout>, 'left' | 'right' | 'panelSide'>
+  Pick<ComponentProps<typeof ModeLayout>, 'left' | 'right' | 'panelSide'> & {
+    onNamePlayer: (playerId: string, typedName: string) => void
+  }
 
-export function PitchWithPanel({ players, ball, attackingTeam, visitingOrder, left, right, panelSide }: Props) {
+export function PitchWithPanel({ players, ball, attackingTeam, visitingOrder, left, right, panelSide, onNamePlayer }: Props) {
   const selection = usePlayerSelection({ players, ball })
   const panel = selection.subject && (
     <PlayerPanel
@@ -16,6 +18,14 @@ export function PitchWithPanel({ players, ball, attackingTeam, visitingOrder, le
       closeButtonRef={selection.closeButtonRef}
       close={selection.closePanel}
       onRemovedWithFocus={selection.takeBackLostFocus}
+      nameField={{
+        inputRef: selection.nameBoxRef,
+        save: (typedName) => {
+          if (selection.selectedId !== null) onNamePlayer(selection.selectedId, typedName)
+        },
+        returnToPlayer: selection.returnToPlayer,
+        onGrow: selection.keepSelectedAbovePanel,
+      }}
     />
   )
 

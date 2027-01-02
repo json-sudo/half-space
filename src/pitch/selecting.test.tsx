@@ -214,11 +214,12 @@ function listRaised(container: Element): string[] {
 }
 
 describe('the selected player', () => {
-  it('is drawn over the others by a copy, with a ring', () => {
+  it('is drawn over the others by a copy, with a yellow rim', () => {
     const { container } = renderPitch({ selectedId: 'rice' })
 
     expect(listRaised(container)).toEqual(['rice'])
-    expect(findPart(container, '[data-raised-copy="rice"] [data-ring="selected"]')).toBeInTheDocument()
+    expect(findPart(container, '[data-raised-copy="rice"] [data-rim="selected"]')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-rim="selected"]')).toHaveLength(1)
   })
 
   it('has its copy over every player and under the ball', () => {
@@ -249,31 +250,48 @@ describe('the selected player', () => {
     after.forEach((part, partIndex) => expect(part).toBe(before[partIndex]))
   })
 
-  it('has its focus ring further out, around the selected ring', () => {
+  it('has the same keyboard ring as any other player, and no second ring', () => {
     const { container, change } = renderPitch()
     const readFocusRadius = () => Number(findPart(container, '[data-player="rice"] [data-ring="focus"] circle').getAttribute('r'))
     const unselected = readFocusRadius()
 
     change({ selectedId: 'rice' })
 
-    expect(readFocusRadius()).toBeGreaterThan(unselected)
+    expect(readFocusRadius()).toBe(unselected)
+    expect(findPart(container, '[data-raised-copy="rice"]').querySelector('[data-ring]')).toBeNull()
   })
 
-  it('can be the ball, which gets the ring itself', () => {
+  it('can be the ball, whose own rim turns yellow', () => {
     const { container } = renderPitch({ selectedId: 'ball' })
 
-    expect(findPart(container, '[data-testid="ball"] [data-ring="selected"]')).toBeInTheDocument()
+    expect(findPart(container, '[data-testid="ball"] [data-rim="selected"]')).toBeInTheDocument()
     expect(listRaised(container)).toEqual([])
   })
 
-  it('has square rings when they are an opponent', () => {
+  it('has a square rim when they are an opponent', () => {
     const { container } = renderPitch({ players: [{ ...saka, team: 'opponent' }], visitingOrder: ['saka'], selectedId: 'saka' })
 
-    expect(findPart(container, '[data-raised-copy="saka"] [data-ring="selected"] rect')).toBeInTheDocument()
+    expect(findPart(container, '[data-raised-copy="saka"] rect[data-rim="selected"]')).toBeInTheDocument()
   })
 })
 
 describe('names', () => {
+  it('are drawn again over the keyboard ring of their own player', () => {
+    const { container } = renderPitch()
+    const name = findPart(container, '[data-player-name="saka"] text')
+    const ring = findPart(container, '[data-player="saka"] [data-ring="focus"]')
+
+    expect(name.id).not.toBe('')
+    expect(ring.lastElementChild?.tagName).toBe('use')
+    expect(ring.lastElementChild).toHaveAttribute('href', `#${name.id}`)
+  })
+
+  it('are not drawn again for a player with no name', () => {
+    const { container } = renderPitch()
+
+    expect(findPart(container, '[data-player="rice"] [data-ring="focus"]').querySelector('use')).toBeNull()
+  })
+
   it('are drawn under every player', () => {
     const { container } = renderPitch()
     const drawn = [...container.querySelectorAll('[data-player], [data-player-name]')]

@@ -1,5 +1,14 @@
 .rim {
   stroke: var(--rim);
+
+  &[data-rim='selected'] {
+    stroke: var(--highlight);
+  }
+}
+
+.selectedLine {
+  fill: none;
+  stroke: var(--ink);
 }
 
 .label {

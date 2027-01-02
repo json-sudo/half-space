@@ -1,28 +1,39 @@
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
+import { hasSameContents } from '../plan/keepIfUnchanged'
+import { shortenName } from '../plan/playerName'
 import type { DrawnPlayer } from './followPlayers'
-import { NAME_LINE_HEIGHT, NAME_OUTLINE_WIDTH, NAME_SIZE, placeName } from './placeName'
+import type { NameSpots } from './listNameSpots'
+import { NAME_OUTLINE_WIDTH, NAME_SIZE } from './placeNames'
 import styles from './PlayerName.module.scss'
 import { PlayerSizedGroup } from './PlayerSizedGroup'
-import { PLAYER_SHARE_OF_PITCH_WIDTH } from './shapeSizes'
-import { toNameLines } from './toNameLines'
 import transitionStyles from './transition.module.scss'
-import { useTextWidth } from './useTextWidth'
 
-export function PlayerName({ player, name }: { player: DrawnPlayer; name: string }) {
-  const { id, coordinates, presence } = player
-  const lines = toNameLines(name)
-  const { textRef, width } = useTextWidth()
-  const nameToPlace = { coordinates, width, lineCount: lines.length }
-  const onMobile = placeName({ ...nameToPlace, playerShare: PLAYER_SHARE_OF_PITCH_WIDTH.mobile })
-  const onDesktop = placeName({ ...nameToPlace, playerShare: PLAYER_SHARE_OF_PITCH_WIDTH.desktop })
-  const offsets: CSSProperties & Record<`--${string}`, string> = {
-    '--mobile-name-x': `${onMobile.x}px`,
-    '--mobile-name-y': `${onMobile.y}px`,
-    '--desktop-name-x': `${onDesktop.x}px`,
-    '--desktop-name-y': `${onDesktop.y}px`,
+function toOffsets({ mobile, desktop }: NameSpots): CSSProperties & Record<`--${string}`, string> {
+  return {
+    '--mobile-name-x': `${mobile.x}px`,
+    '--mobile-name-y': `${mobile.y}px`,
+    '--desktop-name-x': `${desktop.x}px`,
+    '--desktop-name-y': `${desktop.y}px`,
   }
+}
 
-  const redrawWithoutSlidingKey = `${width} ${lines.join(' ')}`
+type Props = {
+  textId: string
+  player: DrawnPlayer
+  name: string
+  width: number
+  spots: NameSpots | undefined
+}
+
+export function PlayerName({ textId, player, name, width, spots }: Props) {
+  const { id, coordinates, presence } = player
+  const [lastSpots, setLastSpots] = useState(spots)
+  if (spots && !hasSameContents(spots, lastSpots)) {
+    setLastSpots(spots)
+  }
+  const shownSpots = spots ?? lastSpots
+  const shown = shortenName(name)
+  const redrawWithoutSlidingKey = `${width} ${shown}`
 
   return (
     <PlayerSizedGroup
@@ -35,17 +46,14 @@ export function PlayerName({ player, name }: { player: DrawnPlayer; name: string
       <title>{name}</title>
       <text
         key={redrawWithoutSlidingKey}
-        ref={textRef}
+        id={textId}
+        data-name-text={id}
         className={`${styles['name']} ${transitionStyles['transition']}`}
-        style={offsets}
+        style={shownSpots && toOffsets(shownSpots)}
         fontSize={NAME_SIZE}
         strokeWidth={NAME_OUTLINE_WIDTH}
       >
-        {lines.map((line, lineIndex) => (
-          <tspan key={lineIndex} x={0} dy={lineIndex === 0 ? 0 : NAME_LINE_HEIGHT}>
-            {line}
-          </tspan>
-        ))}
+        {shown}
       </text>
     </PlayerSizedGroup>
   )

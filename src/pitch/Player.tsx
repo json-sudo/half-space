@@ -2,10 +2,10 @@ import type { PitchCoordinates } from '../formations/startingCoordinates'
 import type { TeamId } from '../plan/teamId'
 import type { Zone } from '../plan/zones'
 import { describePlayer } from './describePlayer'
+import { FocusRing } from './FocusRing'
 import type { DrawnPlayer } from './followPlayers'
 import { PlayerMarker } from './PlayerMarker'
 import { PlayerSizedGroup } from './PlayerSizedGroup'
-import { Ring } from './Ring'
 import { toPitchButton } from './selectable'
 import { useForgetOnceFaded } from './useDrawnPlayers'
 
@@ -25,9 +25,10 @@ type Props = {
   isSelected: boolean
   isTabStop: boolean
   forget: (playerId: string) => void
+  nameTextId: string
 }
 
-export function Player({ player, isSelected, isTabStop, forget }: Props) {
+export function Player({ player, isSelected, isTabStop, forget, nameTextId }: Props) {
   const { id, team, isGoalkeeper, label, name, coordinates, presence } = player
   useForgetOnceFaded(player, forget)
   const attributes =
@@ -37,7 +38,7 @@ export function Player({ player, isSelected, isTabStop, forget }: Props) {
     <PlayerSizedGroup {...attributes} coordinates={coordinates} presence={presence} data-player={id}>
       {name && <title>{name}</title>}
       <PlayerMarker team={team} isGoalkeeper={isGoalkeeper} label={name ? null : label} />
-      {presence !== 'leaving' && <Ring kind="focus" isSquare={team === 'opponent'} isAroundAnotherRing={isSelected} />}
+      {presence !== 'leaving' && <FocusRing isSquare={team === 'opponent'} nameToRedrawId={name ? nameTextId : undefined} />}
     </PlayerSizedGroup>
   )
 }

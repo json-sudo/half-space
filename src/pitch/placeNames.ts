@@ -1,0 +1,152 @@
+import type { PitchCoordinates } from '../formations/startingCoordinates'
+import { PITCH_LENGTH, PITCH_WIDTH, toMetres } from '../plan/pitchMeasurements'
+import type { TeamId } from '../plan/teamId'
+import { GRASS_STRIP_AT_ENDS, GRASS_STRIP_AT_SIDES } from './PitchMarkings'
+import { BALL_SHARE_OF_PITCH_WIDTH, OPPONENT_CORNER_SHARE, SHAPE_SIZE } from './shapeSizes'
+
+// A name is measured on the same scale as a shape, which is SHAPE_SIZE wide
+export const NAME_SIZE = 46
+export const NAME_OUTLINE_WIDTH = 16
+const BASELINE_BELOW = 93
+const BASELINE_ABOVE = -66
+// Puts the middle of the capital letters level with the middle of the player
+const BASELINE_BESIDE = 16
+// The same gap as between a player and the name under them
+const DISTANCE_BESIDE = 11
+// Room for capital letters
+const LETTER_HEIGHT = 32
+// Room for the tails of letters
+const LETTER_DEPTH = 10
+const OUTLINE_REACH = NAME_OUTLINE_WIDTH / 2
+
+export type NameSpot = { x: number; y: number }
+
+type Point = { x: number; y: number }
+type Box = { left: number; right: number; top: number; bottom: number }
+type Shape = { ownerId: string | null; centre: Point; halfSize: number; cornerRadius: number }
+type Name = { id: string; centre: Point; width: number; spot: NameSpot }
+type Surroundings = { shapes: readonly Shape[]; grass: Box }
+
+type Scene = {
+  players: readonly { id: string; team: TeamId; coordinates: PitchCoordinates }[]
+  names: readonly { id: string; width: number }[]
+  ball: PitchCoordinates | null
+  playerShare: number
+}
+
+function toUnits(coordinates: PitchCoordinates, unitsPerMetre: number): Point {
+  const { across, along } = toMetres(coordinates)
+
+  return { x: across * unitsPerMetre, y: (PITCH_LENGTH - along) * unitsPerMetre }
+}
+
+function findGrass(unitsPerMetre: number): Box {
+  return {
+    left: -GRASS_STRIP_AT_SIDES * unitsPerMetre,
+    right: (PITCH_WIDTH + GRASS_STRIP_AT_SIDES) * unitsPerMetre,
+    top: -GRASS_STRIP_AT_ENDS * unitsPerMetre,
+    bottom: (PITCH_LENGTH + GRASS_STRIP_AT_ENDS) * unitsPerMetre,
+  }
+}
+
+function listShapes({ players, ball, playerShare }: Scene, unitsPerMetre: number): Shape[] {
+  const halfPlayer = SHAPE_SIZE / 2
+  const ballRadius = halfPlayer * (BALL_SHARE_OF_PITCH_WIDTH / playerShare)
+  const playerShapes = players.map(({ id, team, coordinates }) => ({
+    ownerId: id,
+    centre: toUnits(coordinates, unitsPerMetre),
+    halfSize: halfPlayer,
+    cornerRadius: team === 'opponent' ? OPPONENT_CORNER_SHARE * SHAPE_SIZE : halfPlayer,
+  }))
+  if (!ball) return playerShapes
+
+  return [...playerShapes, { ownerId: null, centre: toUnits(ball, unitsPerMetre), halfSize: ballRadius, cornerRadius: ballRadius }]
+}
+
+function lettersAt({ centre, width }: Omit<Name, 'id' | 'spot'>, spot: NameSpot): Box {
+  return {
+    left: centre.x + spot.x - width / 2,
+    right: centre.x + spot.x + width / 2,
+    top: centre.y + spot.y - LETTER_HEIGHT,
+    bottom: centre.y + spot.y + LETTER_DEPTH,
+  }
+}
+
+function outlineAt(name: Omit<Name, 'id' | 'spot'>, spot: NameSpot): Box {
+  const { left, right, top, bottom } = lettersAt(name, spot)
+
+  return { left: left - OUTLINE_REACH, right: right + OUTLINE_REACH, top: top - OUTLINE_REACH, bottom: bottom + OUTLINE_REACH }
+}
+
+function isInside(box: Box, outer: Box): boolean {
+  return box.left >= outer.left && box.right <= outer.right && box.top >= outer.top && box.bottom <= outer.bottom
+}
+
+function doBoxesOverlap(first: Box, second: Box): boolean {
+  return first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom
+}
+
+function doesShapeOverlap({ centre, halfSize, cornerRadius }: Shape, box: Box): boolean {
+  const innerHalf = halfSize - cornerRadius
+  const across = Math.max(0, box.left - (centre.x + innerHalf), centre.x - innerHalf - box.right)
+  const down = Math.max(0, box.top - (centre.y + innerHalf), centre.y - innerHalf - box.bottom)
+
+  return Math.hypot(across, down) < cornerRadius
+}
+
+function findHomeSpot({ centre, width }: Omit<Name, 'id' | 'spot'>, grass: Box): NameSpot {
+  const halfWidth = width / 2 + OUTLINE_REACH
+  const isRoomBelow = centre.y + BASELINE_BELOW + LETTER_DEPTH + OUTLINE_REACH <= grass.bottom
+
+  return {
+    x: Math.min(Math.max(0, grass.left + halfWidth - centre.x), grass.right - halfWidth - centre.x),
+    y: isRoomBelow ? BASELINE_BELOW : BASELINE_ABOVE,
+  }
+}
+
+function listSpotsToMoveTo({ width, spot }: Name): NameSpot[] {
+  const beside = SHAPE_SIZE / 2 + DISTANCE_BESIDE + width / 2
+
+  return [
+    { x: spot.x, y: BASELINE_ABOVE },
+    { x: beside, y: BASELINE_BESIDE },
+    { x: -beside, y: BASELINE_BESIDE },
+  ]
+}
+
+function findSpot(names: readonly Name[], name: Name, nameIndex: number, { shapes, grass }: Surroundings): NameSpot {
+  const isClear = (spot: NameSpot, namesToAvoid: readonly Name[]) => {
+    const letters = lettersAt(name, spot)
+    const outline = outlineAt(name, spot)
+
+    return (
+      shapes.every((shape) => shape.ownerId === name.id || !doesShapeOverlap(shape, letters)) &&
+      namesToAvoid.every((other) => !doBoxesOverlap(outline, outlineAt(other, other.spot)))
+    )
+  }
+  if (isClear(name.spot, names.slice(0, nameIndex))) return name.spot
+
+  const otherNames = names.filter((other) => other !== name)
+  const clearSpot = listSpotsToMoveTo(name).find((spot) => isInside(outlineAt(name, spot), grass) && isClear(spot, otherNames))
+
+  return clearSpot ?? name.spot
+}
+
+export function placeNames(scene: Scene): ReadonlyMap<string, NameSpot> {
+  const unitsPerMetre = SHAPE_SIZE / (scene.playerShare * PITCH_WIDTH)
+  const surroundings = { shapes: listShapes(scene, unitsPerMetre), grass: findGrass(unitsPerMetre) }
+  const namesAtHome = scene.names.flatMap(({ id, width }) => {
+    const player = scene.players.find((candidate) => candidate.id === id)
+    if (!player) return []
+
+    const measured = { id, width, centre: toUnits(player.coordinates, unitsPerMetre) }
+
+    return [{ ...measured, spot: findHomeSpot(measured, surroundings.grass) }]
+  })
+  const settled = namesAtHome.reduce<readonly Name[]>(
+    (names, name, nameIndex) => names.with(nameIndex, { ...name, spot: findSpot(names, name, nameIndex, surroundings) }),
+    namesAtHome,
+  )
+
+  return new Map(settled.map(({ id, spot }) => [id, spot]))
+}

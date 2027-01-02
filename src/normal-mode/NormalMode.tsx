@@ -44,6 +44,7 @@ export function NormalMode() {
         left={null}
         right={formationPicker}
         panelSide="left"
+        onNamePlayer={(playerId, typedName) => makeChange({ type: 'namePlayer', playerId, typedName })}
         players={listPitchPlayers(shownPlan)}
         ball={{ coordinates: shownPlan.ball, zone: findZoneInPlan(shownPlan, shownPlan.ball) }}
         attackingTeam={shownPlan.attackingTeam}

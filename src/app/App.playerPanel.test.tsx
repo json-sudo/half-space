@@ -109,7 +109,7 @@ describe('the player panel', () => {
 
     await userEvent.keyboard('{Enter}')
 
-    expect(within(panel('Striker')).getByRole('button', { name: 'Close' })).toHaveFocus()
+    expect(within(panel('Striker')).getByRole('textbox', { name: 'Name' })).toHaveFocus()
   })
 
   it('gives focus back to the player when closed with its button', async () => {
@@ -169,6 +169,7 @@ describe('the player panel', () => {
     await pressFormation('4-3-3')
     focus(striker())
     await userEvent.keyboard('{Enter}')
+    focus(button('Close'))
 
     await userEvent.keyboard('{Control>}z{/Control}')
 

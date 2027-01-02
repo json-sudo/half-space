@@ -30,7 +30,7 @@ function findContrast(first: string, second: string): number {
 
 describe.each([
   { ring: 'focus ring', colour: 'pitch-focus', edge: 'pitch-focus-edge' },
-  { ring: 'selected ring', colour: 'highlight', edge: 'ink' },
+  { ring: 'selected rim', colour: 'highlight', edge: 'ink' },
 ])('the $ring on the pitch', ({ colour, edge }) => {
   it('stands out from its outline', () => {
     expect(findContrast(colour, edge)).toBeGreaterThanOrEqual(LEAST_CONTRAST)

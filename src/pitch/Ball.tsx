@@ -4,7 +4,7 @@ import type { Zone } from '../plan/zones'
 import styles from './Ball.module.scss'
 import { describeBall } from './describePlayer'
 import { placeOnDrawing } from './placeOnDrawing'
-import { Ring } from './Ring'
+import { FocusRing } from './FocusRing'
 import { toPitchButton } from './selectable'
 import { BALL_SHARE_OF_PITCH_WIDTH, PLAYER_SHARE_OF_PITCH_WIDTH, SHAPE_SIZE } from './shapeSizes'
 import transitionStyles from './transition.module.scss'
@@ -12,16 +12,24 @@ import transitionStyles from './transition.module.scss'
 export const BALL_ID = 'ball'
 
 const SCALE = (BALL_SHARE_OF_PITCH_WIDTH * PITCH_WIDTH) / SHAPE_SIZE
-// The ball's rings are drawn at the scale of a player, so that they are as thick as a player's
+// The ball's ring is drawn at the scale of a player, so that it is as thick as a player's
 const RING_SCALE = (PLAYER_SHARE_OF_PITCH_WIDTH.desktop * PITCH_WIDTH) / SHAPE_SIZE
 const RADIUS_AT_RING_SCALE = (SHAPE_SIZE / 2) * (BALL_SHARE_OF_PITCH_WIDTH / PLAYER_SHARE_OF_PITCH_WIDTH.desktop)
 const OUTLINE_WIDTH = 11.5
+// A dark line round the yellow makes it stand out on the grass
+const SELECTED_LINE = { r: 52, strokeWidth: 4.5 }
 const CENTRE_PATCH = 'M0-25 23-7 15 20H-15L-23-7Z'
 
-export function BallShape() {
+export function BallShape({ isSelected = false }: { isSelected?: boolean }) {
   return (
     <>
-      <circle className={styles['ball']} r={(SHAPE_SIZE - OUTLINE_WIDTH) / 2} strokeWidth={OUTLINE_WIDTH} />
+      <circle
+        className={styles['ball']}
+        r={(SHAPE_SIZE - OUTLINE_WIDTH) / 2}
+        strokeWidth={OUTLINE_WIDTH}
+        data-rim={isSelected ? 'selected' : undefined}
+      />
+      {isSelected && <circle className={styles['selectedLine']} {...SELECTED_LINE} />}
       <path className={styles['patch']} d={CENTRE_PATCH} />
     </>
   )
@@ -43,11 +51,10 @@ export function Ball({ coordinates, zone, isSelected, isTabStop }: Props) {
       style={placeOnDrawing(coordinates)}
     >
       <g transform={`scale(${SCALE})`}>
-        <BallShape />
+        <BallShape isSelected={isSelected} />
       </g>
       <g transform={`scale(${RING_SCALE})`}>
-        {isSelected && <Ring kind="selected" shapeRadius={RADIUS_AT_RING_SCALE} />}
-        <Ring kind="focus" shapeRadius={RADIUS_AT_RING_SCALE} isAroundAnotherRing={isSelected} />
+        <FocusRing shapeRadius={RADIUS_AT_RING_SCALE} />
       </g>
     </g>
   )

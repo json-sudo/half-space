@@ -1,4 +1,4 @@
-// A player's rings reach past their shape, by up to this share of the player's size
+// A player's ring reaches past their shape, by up to this share of the player's size
 const RING_ROOM_SHARE = 0.25
 
 export function keepAbovePanel(player: Element | null, panel: Element | null): void {

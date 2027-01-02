@@ -1,6 +1,15 @@
 .ball {
   fill: var(--ball);
   stroke: var(--ball-ink);
+
+  &[data-rim='selected'] {
+    stroke: var(--highlight);
+  }
+}
+
+.selectedLine {
+  fill: none;
+  stroke: var(--ink);
 }
 
 .patch {

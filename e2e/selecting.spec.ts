@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { boxOf, expectAbovePanel, scrollToPutNearBottom } from './panel'
 import { readPlayers, skipRunningTransitionsTo } from './transitions'
 
 const DESKTOP_WIDTH = 1200
@@ -84,43 +85,6 @@ async function tabIntoPitch(page: Page) {
     await page.keyboard.press('Tab')
     expect(await pitch(page).locator(':focus').count()).toBe(1)
   }).toPass({ intervals: [0] })
-}
-
-async function boxOf(locator: Locator) {
-  const box = await locator.boundingBox()
-  if (!box) {
-    throw new Error('Nothing is on screen to measure')
-  }
-  return box
-}
-
-function scrollToPutNearBottom(player: Locator) {
-  return player.evaluate((element) => {
-    const { top, height } = element.getBoundingClientRect()
-    window.scrollBy(0, top + height / 2 - (window.innerHeight - 40))
-  })
-}
-
-async function readDrawnBottom(page: Page, player: Locator) {
-  const id = await player.getAttribute('data-player')
-
-  return page.locator(`[data-player="${id}"] circle, [data-raised-copy="${id}"][data-raised] circle`).evaluateAll((circles) =>
-    Math.max(
-      ...circles.map((circle) => {
-        const scale = circle instanceof SVGGraphicsElement ? (circle.getScreenCTM()?.a ?? 0) : 0
-        const lineWidth = Number.parseFloat(getComputedStyle(circle).strokeWidth) * scale
-
-        return circle.getBoundingClientRect().bottom + lineWidth / 2
-      }),
-    ),
-  )
-}
-
-async function expectAbovePanel(page: Page, player: Locator) {
-  await expect(async () => {
-    const panelBox = await boxOf(page.getByRole('region'))
-    expect(await readDrawnBottom(page, player)).toBeLessThanOrEqual(panelBox.y + 1)
-  }).toPass({ timeout: 2000 })
 }
 
 async function centreOf(locator: Locator) {
@@ -249,8 +213,9 @@ for (const { name: mode, path, panelSide } of modes) {
     await striker(page).focus()
 
     await page.keyboard.press('Enter')
-    await expect(closeButton(page)).toBeFocused()
+    await expect(panel(page).getByRole('textbox', { name: 'Name' })).toBeFocused()
     await expect(striker(page)).toHaveAttribute('aria-pressed', 'true')
+    await closeButton(page).focus()
     await page.keyboard.press('Enter')
 
     await expect(panel(page)).toHaveCount(0)

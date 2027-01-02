@@ -1,4 +1,4 @@
-import { type CSSProperties, type MouseEvent, type Ref, useImperativeHandle } from 'react'
+import { type CSSProperties, type MouseEvent, type Ref, useId, useImperativeHandle } from 'react'
 import type { PitchCoordinates } from '../formations/startingCoordinates'
 import { PITCH_LENGTH, PITCH_WIDTH } from '../plan/pitchMeasurements'
 import type { TeamId } from '../plan/teamId'
@@ -8,7 +8,7 @@ import { describePitch } from './describePlayer'
 import styles from './Pitch.module.scss'
 import { GRASS_STRIP_AT_ENDS, GRASS_STRIP_AT_SIDES, PitchMarkings } from './PitchMarkings'
 import { Player, type PitchPlayer } from './Player'
-import { PlayerName } from './PlayerName'
+import { PlayerNames } from './PlayerNames'
 import { RaisedCopy } from './RaisedCopy'
 import { findSelectableId } from './selectable'
 import { TRANSITION_MILLISECONDS } from './transition'
@@ -51,6 +51,8 @@ function listStops(visitingOrder: readonly string[], players: readonly PitchPlay
 export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId, onSelect, onOpen, onVisit, ref }: Props) {
   const { drawnPlayers, forget } = useDrawnPlayers(players)
   const stops = listStops(visitingOrder, players, ball)
+  const nameIdPrefix = useId()
+  const getNameTextId = (playerId: string) => `${nameIdPrefix}${playerId}`
   const { pitchRef, tabStopId, findPlayer, focusPlayer, focusTabStop, visit, moveOrOpen } = useVisiting(stops, { onOpen, onVisit })
   useImperativeHandle(ref, () => ({ findPlayer, focusPlayer, focusTabStop }))
 
@@ -80,9 +82,16 @@ export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId,
         <g data-pitch-surface="">
           <PitchMarkings />
         </g>
-        {drawnPlayers.map((player) => player.name && <PlayerName key={player.id} player={player} name={player.name} />)}
+        <PlayerNames players={drawnPlayers} visitingOrder={stops} ball={ball?.coordinates ?? null} getTextId={getNameTextId} />
         {drawnPlayers.map((player) => (
-          <Player key={player.id} player={player} isSelected={player.id === selectedId} isTabStop={player.id === tabStopId} forget={forget} />
+          <Player
+            key={player.id}
+            player={player}
+            isSelected={player.id === selectedId}
+            isTabStop={player.id === tabStopId}
+            forget={forget}
+            nameTextId={getNameTextId(player.id)}
+          />
         ))}
         <g aria-hidden="true">
           {drawnPlayers.map((player) => (

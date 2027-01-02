@@ -26,13 +26,13 @@ describe('keeping a player above the stuck panel', () => {
     document.body.replaceChildren()
   })
 
-  it('scrolls the page by what the panel covers, and room for the rings', () => {
+  it('scrolls the page by what the panel covers, and room for the ring', () => {
     keepAbovePanel(placedAt(480), stuckPanel())
 
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, 57)
   })
 
-  it('scrolls for a player of whom only the rings would be covered', () => {
+  it('scrolls for a player of whom only the ring would be covered', () => {
     keepAbovePanel(placedAt(430), stuckPanel())
 
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, 7)

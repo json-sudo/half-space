@@ -1,0 +1,31 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+
+  label,
+  [slot='description'] {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  label {
+    font-weight: 600;
+  }
+
+  [slot='description']:empty {
+    display: none;
+  }
+
+  input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 0.6875rem;
+    border: 1.5px solid var(--muted);
+    border-radius: 8px;
+    background: var(--ui);
+    color: inherit;
+    font: inherit;
+  }
+}

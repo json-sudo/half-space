@@ -1,0 +1,16 @@
+.ring {
+  display: none;
+  fill: none;
+}
+
+[role='button']:focus-visible .ring {
+  display: inline;
+}
+
+.edge {
+  stroke: var(--pitch-focus-edge);
+}
+
+.colour {
+  stroke: var(--pitch-focus);
+}
