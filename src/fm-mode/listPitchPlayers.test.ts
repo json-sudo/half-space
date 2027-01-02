@@ -20,6 +20,21 @@ describe('the players FM mode puts on the pitch', () => {
     expect(named.map(({ name }) => name)).toEqual(['Raya', ...Array<null>(10).fill(null)])
   })
 
+  it('says each position in full, with the side where players share a central one', () => {
+    expect(players.slice(0, 5).map(({ spokenPosition }) => spokenPosition)).toEqual([
+      'goalkeeper',
+      'left back',
+      'left centre back',
+      'right centre back',
+      'right back',
+    ])
+  })
+
+  it('gives the zone each player is in', () => {
+    expect(players[0]?.zone).toEqual({ strip: 'centre', third: 'defensive' })
+    expect(players.at(-1)?.zone).toEqual({ strip: 'centre', third: 'final' })
+  })
+
   it('marks only the goalkeeper as one', () => {
     expect(players.filter(({ isGoalkeeper }) => isGoalkeeper).map(({ label }) => label)).toEqual(['GK'])
   })

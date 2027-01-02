@@ -45,8 +45,29 @@ describe('the players Normal mode puts on the pitch', () => {
     const plan = withPlayerAt(newPlan(), 'my-team-starter-1', spot)
 
     expect(listPitchPlayers(plan)).toEqual([
-      { id: 'my-team-starter-1', team: 'myTeam', isGoalkeeper: false, label: '', name: null, coordinates: spot },
+      {
+        id: 'my-team-starter-1',
+        team: 'myTeam',
+        isGoalkeeper: false,
+        label: '',
+        name: null,
+        spokenPosition: null,
+        coordinates: spot,
+        zone: { strip: 'leftHalfSpace', third: 'middle' },
+      },
     ])
+  })
+
+  it('gives the zone from my side when the opponent attacks', () => {
+    const plan = { ...withPlayerAt(newPlan(), 'my-team-starter-1', spot), attackingTeam: 'opponent' as const }
+
+    expect(listPitchPlayers(plan)).toMatchObject([{ zone: { strip: 'rightHalfSpace', third: 'middle' } }])
+  })
+
+  it('says each position in full, with no sides', () => {
+    const positions = listPitchPlayers(inFormation(newPlan())).map(({ spokenPosition }) => spokenPosition)
+
+    expect(positions.slice(0, 3)).toEqual(['left back', 'centre back', 'centre back'])
   })
 
   it('keeps the labels of a formation beside a player dragged on from the bench', () => {

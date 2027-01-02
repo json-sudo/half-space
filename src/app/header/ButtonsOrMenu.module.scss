@@ -28,7 +28,7 @@
   }
 
   &[aria-disabled='true'] {
-    cursor: default;
+    cursor: not-allowed;
 
     &[data-hovered] {
       background: none;

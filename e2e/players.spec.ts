@@ -28,20 +28,20 @@ for (const { device, width, height, playerShare } of windows) {
     await page.setViewportSize({ width, height })
 
     await page.goto('/fm')
-    const circles = page.locator('[data-player] circle')
+    const circles = page.locator('[data-player] > g > circle')
     await expect(circles).toHaveCount(11)
     expect(await measureShare(page, circles.first())).toBeCloseTo(playerShare, 4)
     expect(await measureShare(page, circles.last())).toBeCloseTo(playerShare, 4)
 
     await page.goto('/')
-    expect(await measureShare(page, page.getByTestId('ball').locator('circle'))).toBeCloseTo(BALL_SHARE, 4)
+    expect(await measureShare(page, page.locator('[data-testid="ball"] > g > circle'))).toBeCloseTo(BALL_SHARE, 4)
   })
 }
 
 test('FM mode shows my team in my colours, with a gold goalkeeper and no ball', async ({ page }) => {
   await page.goto('/fm')
 
-  const circles = page.locator('[data-player] circle')
+  const circles = page.locator('[data-player] > g > circle')
   const labels = page.locator('[data-player] text')
 
   await expect(circles.first()).toHaveCSS('fill', 'rgb(197, 143, 53)')

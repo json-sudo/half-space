@@ -54,6 +54,14 @@ export function ControlsIcon() {
   )
 }
 
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path d="m6 6 12 12M18 6 6 18" />
+    </Icon>
+  )
+}
+
 export function MenuIcon() {
   return (
     <Icon>

@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test'
 export type Drawn = { id: string; x: number; y: number; opacity: number }
 
 function pitchDrawing(page: Page) {
-  return page.locator('svg[aria-label="Pitch"]')
+  return page.locator('svg[aria-label^="Pitch"]')
 }
 
 export function readPlayers(page: Page): Promise<Drawn[]> {

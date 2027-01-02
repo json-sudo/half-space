@@ -25,7 +25,13 @@ export function PlayerName({ player, name }: { player: DrawnPlayer; name: string
   const redrawWithoutSlidingKey = `${width} ${lines.join(' ')}`
 
   return (
-    <PlayerSizedGroup coordinates={coordinates} presence={presence} data-player-name={id} aria-hidden="true">
+    <PlayerSizedGroup
+      coordinates={coordinates}
+      presence={presence}
+      data-player-name={id}
+      data-selects={presence === 'leaving' ? undefined : id}
+      aria-hidden="true"
+    >
       <title>{name}</title>
       <text
         key={redrawWithoutSlidingKey}

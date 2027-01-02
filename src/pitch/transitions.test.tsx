@@ -1,20 +1,34 @@
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { PitchCoordinates } from '../formations/startingCoordinates'
 import styles from './transition.module.scss'
 import { Pitch } from './Pitch'
 import type { PitchPlayer } from './Player'
-import { findPart } from './testHelpers'
+import { centreBall, findPart, makePitchProps } from './testHelpers'
 
-const saka: PitchPlayer = { id: 'saka', team: 'myTeam', isGoalkeeper: false, label: 'RW', name: 'Saka', coordinates: { x: 85, y: 70 } }
+const saka: PitchPlayer = {
+  id: 'saka',
+  team: 'myTeam',
+  isGoalkeeper: false,
+  label: 'RW',
+  name: 'Saka',
+  spokenPosition: 'right winger',
+  coordinates: { x: 85, y: 70 },
+  zone: { strip: 'right', third: 'final' },
+}
 const rice: PitchPlayer = { ...saka, id: 'rice', label: 'DM', name: null, coordinates: { x: 50, y: 30 } }
 const centreSpot = { x: 50, y: 50 }
 const moved = { x: 20, y: 40 }
 
 const transition = String(styles['transition'])
 
+function drawPitch(players: PitchPlayer[], ballCoordinates: PitchCoordinates) {
+  return <Pitch {...makePitchProps({ players, ball: { ...centreBall, coordinates: ballCoordinates } })} />
+}
+
 function renderPitch(...players: PitchPlayer[]) {
-  const { container, rerender } = render(<Pitch players={players} ball={centreSpot} />)
-  const change = (nextPlayers: PitchPlayer[], ball = centreSpot) => rerender(<Pitch players={nextPlayers} ball={ball} />)
+  const { container, rerender } = render(drawPitch(players, centreSpot))
+  const change = (nextPlayers: PitchPlayer[], coordinates = centreSpot) => rerender(drawPitch(nextPlayers, coordinates))
 
   return { container, change }
 }
@@ -26,7 +40,7 @@ function wait(milliseconds: number): void {
 }
 
 function listDrawn(container: Element) {
-  return [...container.querySelectorAll('[data-player], [data-player-name]')]
+  return [...container.querySelectorAll('[data-player], [data-raised-copy], [data-player-name]')]
 }
 
 beforeEach(() => {
@@ -41,13 +55,14 @@ describe('a change made by the app', () => {
   it('has a transition of 0.75 seconds', () => {
     renderPitch(saka)
 
-    expect(screen.getByRole('group', { name: 'Pitch' }).style.getPropertyValue('--transition-duration')).toBe('750ms')
+    expect(screen.getByRole('group', { name: /^Pitch/ }).style.getPropertyValue('--transition-duration')).toBe('750ms')
   })
 
-  it('has the transition on players, their names and the ball', () => {
+  it('has the transition on players, their copies, their names and the ball', () => {
     const { container } = renderPitch(saka)
 
     expect(findPart(container, '[data-player="saka"]')).toHaveClass(transition)
+    expect(findPart(container, '[data-raised-copy="saka"]')).toHaveClass(transition)
     expect(findPart(container, '[data-player-name="saka"]')).toHaveClass(transition)
     expect(findPart(container, '[data-player-name="saka"] text')).toHaveClass(transition)
     expect(screen.getByTestId('ball')).toHaveClass(transition)

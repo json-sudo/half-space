@@ -13,7 +13,7 @@ function isOpenToScreenReaders(page: Page) {
 }
 
 function formationButton(page: Page, name: string) {
-  return page.getByRole('group', { name: 'My team' }).getByRole('button', { name, exact: true })
+  return page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name, exact: true })
 }
 
 test('two undos in a row are both read out', async ({ page }) => {

@@ -6,9 +6,8 @@ import { useHeldWhileCovered } from '../controls-screen/useHeldWhileCovered'
 import { useOpenControlsOnArrival } from '../controls-screen/useOpenControlsOnArrival'
 import { FormationPicker } from '../formations/FormationPicker'
 import { getFormationName } from '../formations/formationsForMode'
-import { ModeLayout } from '../layout/ModeLayout'
-import { Pitch } from '../pitch/Pitch'
-import { isEmptyPlan } from '../plan/normalMode/normalModePlanQueries'
+import { findZoneInPlan, isEmptyPlan, listVisitingOrder } from '../plan/normalMode/normalModePlanQueries'
+import { PitchWithPanel } from '../player-panel/PitchWithPanel'
 import { listPitchPlayers } from './listPitchPlayers'
 import { useNormalModePlan } from './useNormalModePlan'
 
@@ -41,9 +40,15 @@ export function NormalMode() {
       <VisuallyHidden>
         <h1>Normal mode</h1>
       </VisuallyHidden>
-      <ModeLayout left={null} right={formationPicker}>
-        <Pitch players={listPitchPlayers(shownPlan)} ball={shownPlan.ball} />
-      </ModeLayout>
+      <PitchWithPanel
+        left={null}
+        right={formationPicker}
+        panelSide="left"
+        players={listPitchPlayers(shownPlan)}
+        ball={{ coordinates: shownPlan.ball, zone: findZoneInPlan(shownPlan, shownPlan.ball) }}
+        attackingTeam={shownPlan.attackingTeam}
+        visitingOrder={listVisitingOrder(shownPlan)}
+      />
       <ControlsScreen>{formationPicker}</ControlsScreen>
     </>
   )
