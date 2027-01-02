@@ -4,7 +4,7 @@ export type Presence = 'arriving' | 'staying' | 'leaving'
 export type DrawnPlayer = PitchPlayer & { presence: Presence }
 
 function sortIntoFixedOrder(players: readonly DrawnPlayer[]): DrawnPlayer[] {
-  return players.toSorted((first, second) => first.id.localeCompare(second.id))
+  return players.toSorted((first, second) => first.id.localeCompare(second.id, 'en', { numeric: true }))
 }
 
 export function drawFirst(players: readonly PitchPlayer[]): DrawnPlayer[] {

@@ -24,6 +24,20 @@ describe('the first drawing', () => {
   })
 })
 
+describe('the order players are drawn in', () => {
+  it('follows their numbers, which is the order a screen reader swipes through them', () => {
+    const ids = ['opponent-starter-1', 'my-team-starter-10', 'my-team-starter-2', 'my-team-goalkeeper', 'my-team-starter-1']
+
+    expect(drawFirst(ids.map((id) => ({ ...saka, id }))).map(({ id }) => id)).toEqual([
+      'my-team-goalkeeper',
+      'my-team-starter-1',
+      'my-team-starter-2',
+      'my-team-starter-10',
+      'opponent-starter-1',
+    ])
+  })
+})
+
 describe('following the players', () => {
   it('draws them in the same order however the list is ordered, so no transition is cut off', () => {
     const drawn = drawFirst([saka, rice])

@@ -87,6 +87,16 @@ async function tabIntoPitch(page: Page) {
   }).toPass({ intervals: [0] })
 }
 
+async function visitWithArrows(page: Page, count: number) {
+  const visited: (string | null)[] = []
+  for (let step = 0; step < count; step += 1) {
+    visited.push(await focusedId(page))
+    await page.keyboard.press('ArrowRight')
+  }
+
+  return visited
+}
+
 async function centreOf(locator: Locator) {
   const { x, y, width, height } = await boxOf(locator)
 
@@ -197,14 +207,21 @@ for (const { name: mode, path, panelSide } of modes) {
     expect(await focusedId(page)).toBe(last)
     await page.keyboard.press('Home')
 
-    const visited: (string | null)[] = []
-    for (let step = 0; step < count; step += 1) {
-      visited.push(await focusedId(page))
-      await page.keyboard.press('ArrowRight')
-    }
+    const visited = await visitWithArrows(page, count)
     expect(new Set(visited).size).toBe(count)
     expect(visited.at(-1)).toBe(last)
     expect(await focusedId(page)).toBe(first)
+  })
+
+  test(`a screen reader swipes through the players of ${mode} in the order of the arrow keys`, async ({ page }) => {
+    await openAt(page, path, DESKTOP)
+    const buttons = pitch(page).getByRole('button')
+    const pageOrder = await buttons.evaluateAll((all) => all.map((button) => button.getAttribute('data-selects')))
+
+    await tabIntoPitch(page)
+    await page.keyboard.press('Home')
+
+    expect(pageOrder).toEqual(await visitWithArrows(page, pageOrder.length))
   })
 
   test(`Enter opens the panel of ${mode}, and Enter on Close goes back to the player`, async ({ page }) => {
