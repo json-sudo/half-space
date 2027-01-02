@@ -1,7 +1,14 @@
 $desktop-width: 1200px;
+$short-window-height: 500px;
 
 @mixin desktop {
   @media (min-width: $desktop-width) {
+    @content;
+  }
+}
+
+@mixin short-window {
+  @media (height < $short-window-height) {
     @content;
   }
 }

@@ -23,7 +23,7 @@ async function openOnDesktop(page: Page, path: string) {
 }
 
 async function choose(page: Page, formationName: string) {
-  await page.getByRole('group', { name: 'My team' }).getByRole('button', { name: formationName, exact: true }).click()
+  await page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name: formationName, exact: true }).click()
 }
 
 async function chooseFromList(page: Page, formationName: string) {

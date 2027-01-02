@@ -23,7 +23,7 @@ function settingsIcon(page: Page) {
 }
 
 function formationButton(page: Page, name: string) {
-  return page.getByRole('group', { name: 'My team' }).getByRole('button', { name, exact: true })
+  return page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name, exact: true })
 }
 
 async function chooseFromList(page: Page, formationName: string) {

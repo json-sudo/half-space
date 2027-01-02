@@ -4,7 +4,7 @@ import { useControlsScreen } from '../../controls-screen/useControlsScreen'
 import { useIsDesktopWidth } from '../../styles/breakpoint'
 import styles from './ButtonsOrMenu.module.scss'
 import { HeaderButton } from './HeaderButton'
-import { ControlsIcon, MenuIcon } from './icons'
+import { ControlsIcon, MenuIcon } from '../../icons/icons'
 
 type HeaderAction = {
   name: string

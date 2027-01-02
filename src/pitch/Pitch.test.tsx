@@ -2,12 +2,21 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Pitch } from './Pitch'
 import type { PitchPlayer } from './Player'
-import { findPart } from './testHelpers'
+import { centreBall, findPart, makePitchProps } from './testHelpers'
 
-const striker: PitchPlayer = { id: 'striker', team: 'myTeam', isGoalkeeper: false, label: 'ST', name: null, coordinates: { x: 50, y: 81 } }
+const striker: PitchPlayer = {
+  id: 'striker',
+  team: 'myTeam',
+  isGoalkeeper: false,
+  label: 'ST',
+  name: null,
+  spokenPosition: 'striker',
+  coordinates: { x: 50, y: 81 },
+  zone: { strip: 'centre', third: 'final' },
+}
 
 function renderPitch(players: readonly PitchPlayer[]) {
-  return render(<Pitch players={players} ball={null} />).container
+  return render(<Pitch {...makePitchProps({ players })} />).container
 }
 
 function readNumber(element: Element, attribute: string): number {
@@ -18,7 +27,7 @@ describe('the pitch', () => {
   it('is a group named Pitch, with a strip of grass outside the lines', () => {
     renderPitch([])
 
-    expect(screen.getByRole('group', { name: 'Pitch' })).toHaveAttribute('viewBox', '-2.5 -2 73 109')
+    expect(screen.getByRole('group', { name: /^Pitch/ })).toHaveAttribute('viewBox', '-2.5 -2 73 109')
     expect(screen.getByTestId('touchlines')).toHaveAttribute('width', '68')
     expect(screen.getByTestId('touchlines')).toHaveAttribute('height', '105')
   })
@@ -82,11 +91,11 @@ describe('players', () => {
 
 describe('the ball', () => {
   it('is drawn on top of the players', () => {
-    render(<Pitch players={[striker]} ball={{ x: 50, y: 50 }} />)
+    render(<Pitch {...makePitchProps({ players: [striker], ball: centreBall })} />)
 
     const ball = screen.getByTestId('ball')
 
-    expect(screen.getByRole('group', { name: 'Pitch' }).lastElementChild).toBe(ball)
+    expect(screen.getByRole('group', { name: /^Pitch/ }).lastElementChild).toBe(ball)
     expect(ball).toHaveStyle({ transform: 'translate(34px, 52.5px)' })
   })
 

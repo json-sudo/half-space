@@ -17,11 +17,11 @@ async function openOnDesktop(page: Page, path: string) {
 }
 
 function button(page: Page, name: string) {
-  return page.getByRole('group', { name: 'My team' }).getByRole('button', { name, exact: true })
+  return page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name, exact: true })
 }
 
 function moreOrChosenButton(page: Page) {
-  return page.getByRole('group', { name: 'My team' }).locator('button[aria-expanded]')
+  return page.getByRole('group', { name: 'My team', exact: true }).locator('button[aria-expanded]')
 }
 
 function searchBox(page: Page) {
@@ -41,7 +41,7 @@ for (const { name, path, side } of modes) {
   test(`the formation picker of ${name} is in the column on the ${side}`, async ({ page }) => {
     await openOnDesktop(page, path)
 
-    const picker = await page.getByRole('group', { name: 'My team' }).boundingBox()
+    const picker = await page.getByRole('group', { name: 'My team', exact: true }).boundingBox()
     const pitch = await page.getByRole('group', { name: 'Pitch' }).boundingBox()
     if (!picker || !pitch) {
       throw new Error('The picker or the pitch is not on screen')

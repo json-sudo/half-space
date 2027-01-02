@@ -3,7 +3,7 @@ import { useAnnounce } from '../../announcements/useAnnounce'
 import { useFmModePlan } from '../../fm-mode/useFmModePlan'
 import { wouldResetDoAnything } from '../../plan/fmMode/wouldResetDoAnything'
 import { ButtonsOrMenu } from './ButtonsOrMenu'
-import { ResetIcon } from './icons'
+import { ResetIcon } from '../../icons/icons'
 import { ResetFmModeDialog } from './ResetFmModeDialog'
 
 export function FmModeActions({ hasModeCrashed }: { hasModeCrashed: boolean }) {

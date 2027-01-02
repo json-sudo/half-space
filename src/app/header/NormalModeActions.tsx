@@ -4,7 +4,7 @@ import { useNormalModePlan } from '../../normal-mode/useNormalModePlan'
 import { wouldDoAnything } from '../../plan/normalMode/wouldDoAnything'
 import { ButtonsOrMenu } from './ButtonsOrMenu'
 import { HeaderButton } from './HeaderButton'
-import { ClearIcon, RedoIcon, ResetIcon, UndoIcon } from './icons'
+import { ClearIcon, RedoIcon, ResetIcon, UndoIcon } from '../../icons/icons'
 import { useUndoShortcuts } from './useUndoShortcuts'
 
 export function NormalModeActions({ hasModeCrashed }: { hasModeCrashed: boolean }) {

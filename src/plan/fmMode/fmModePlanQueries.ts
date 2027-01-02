@@ -1,6 +1,7 @@
 import { getStartingCoordinates, type PitchCoordinates } from '../../formations/startingCoordinates'
 import { getPositionLabel } from '../../formations/positionNames'
 import { sortInVisitingOrder } from '../sortInVisitingOrder'
+import type { TeamId } from '../teamId'
 import { getTeamPhase, listTeamPositions, type FmModePlan, type FmModePlayer } from './fmModePlan'
 
 export type FmModePlayerOnPitch = FmModePlayer & { coordinates: PitchCoordinates; label: string }
@@ -20,4 +21,8 @@ export function listVisitingOrder({ isOpponentOn, myTeam, opponent }: FmModePlan
   const teams = isOpponentOn ? [myTeam, opponent] : [myTeam]
 
   return teams.flatMap(({ players }) => sortInVisitingOrder(players)).map(({ id }) => id)
+}
+
+export function getAttackingTeam({ myTeamPhase }: FmModePlan): TeamId {
+  return myTeamPhase === 'inPossession' ? 'myTeam' : 'opponent'
 }

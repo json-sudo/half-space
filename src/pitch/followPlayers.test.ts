@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { drawFirst, followPlayers, forgetPlayer, type DrawnPlayer } from './followPlayers'
 import type { PitchPlayer } from './Player'
 
-const saka: PitchPlayer = { id: 'saka', team: 'myTeam', isGoalkeeper: false, label: 'RW', name: 'Saka', coordinates: { x: 85, y: 70 } }
+const saka: PitchPlayer = {
+  id: 'saka',
+  team: 'myTeam',
+  isGoalkeeper: false,
+  label: 'RW',
+  name: 'Saka',
+  spokenPosition: 'right winger',
+  coordinates: { x: 85, y: 70 },
+  zone: { strip: 'right', third: 'final' },
+}
 const rice: PitchPlayer = { ...saka, id: 'rice', label: 'DM', name: 'Rice', coordinates: { x: 50, y: 30 } }
 
 function summarise(drawn: readonly DrawnPlayer[]) {

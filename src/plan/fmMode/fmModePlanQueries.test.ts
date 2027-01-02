@@ -5,7 +5,7 @@ import type { PositionId } from '../../formations/schemas'
 import { deepFreeze } from '../testHelpers'
 import { chooseFormation } from './fmModeFormationChanges'
 import type { FmModePlan } from './fmModePlan'
-import { getMyPlayers, listVisitingOrder } from './fmModePlanQueries'
+import { getAttackingTeam, getMyPlayers, listVisitingOrder } from './fmModePlanQueries'
 import { movePlayer } from './fmModePlayerChanges'
 import { findPlayer, newPlan } from './testHelpers'
 
@@ -94,5 +94,14 @@ describe('the order players are visited in', () => {
     const plan = deepFreeze(newPlan({ isOpponentOn: true }))
 
     expect(listVisitingOrder(plan)).toEqual([...wholeTeam('my-team'), ...wholeTeam('opponent')])
+  })
+})
+
+describe('the attacking team in FM mode', () => {
+  it.each([
+    { myTeamPhase: 'inPossession' as const, attackingTeam: 'myTeam' },
+    { myTeamPhase: 'outOfPossession' as const, attackingTeam: 'opponent' },
+  ])('is $attackingTeam when my team is $myTeamPhase', ({ myTeamPhase, attackingTeam }) => {
+    expect(getAttackingTeam({ ...newPlan(), myTeamPhase })).toBe(attackingTeam)
   })
 })

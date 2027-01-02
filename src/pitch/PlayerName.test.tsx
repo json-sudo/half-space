@@ -4,13 +4,22 @@ import { Pitch } from './Pitch'
 import type { PitchPlayer } from './Player'
 import { placeName } from './placeName'
 import { PLAYER_SHARE_OF_PITCH_WIDTH } from './shapeSizes'
-import { findPart } from './testHelpers'
+import { centreBall, findPart, makePitchProps } from './testHelpers'
 
-const saka: PitchPlayer = { id: 'saka', team: 'myTeam', isGoalkeeper: false, label: 'RW', name: 'Saka', coordinates: { x: 50, y: 50 } }
+const saka: PitchPlayer = {
+  id: 'saka',
+  team: 'myTeam',
+  isGoalkeeper: false,
+  label: 'RW',
+  name: 'Saka',
+  spokenPosition: 'right winger',
+  coordinates: { x: 50, y: 50 },
+  zone: { strip: 'centre', third: 'middle' },
+}
 const longName = 'Alexander Oxlade-Chamberlain'
 
 function renderPitch(...players: PitchPlayer[]) {
-  return render(<Pitch players={players} ball={{ x: 50, y: 50 }} />).container
+  return render(<Pitch {...makePitchProps({ players, ball: centreBall })} />).container
 }
 
 function measureLinesBy(measureLine: (line: string) => number): void {
@@ -77,7 +86,7 @@ describe('a named player', () => {
     expect(findPart(pitch, '[data-player-name="saka"]')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('has the name drawn over every player, and under the ball', () => {
+  it('has every player drawn over every name, and the ball over both', () => {
     const pitch = renderPitch(saka, { ...saka, id: 'rice', name: 'Rice' })
 
     const drawn = [...pitch.querySelectorAll('[data-player], [data-player-name], [data-testid="ball"]')].map(
@@ -85,7 +94,9 @@ describe('a named player', () => {
     )
 
     expect(drawn).toEqual(['rice', 'saka', 'rice', 'saka', 'ball'])
-    expect(findPart(pitch, '[data-testid="ball"]').previousElementSibling).toHaveAttribute('data-player-name', 'saka')
+    expect(
+      [...pitch.querySelectorAll('[data-player], [data-player-name]')].map((part) => (part.hasAttribute('data-player') ? 'player' : 'name')),
+    ).toEqual(['name', 'name', 'player', 'player'])
   })
 
   it('has the name at the same spot as the shape', () => {
@@ -106,10 +117,10 @@ describe('a named player', () => {
   it('has the name measured again when it changes', () => {
     measureNamesAs(100)
     const onTheLine = { ...saka, coordinates: { x: 0, y: 50 } }
-    const { container, rerender } = render(<Pitch players={[onTheLine]} ball={null} />)
+    const { container, rerender } = render(<Pitch {...makePitchProps({ players: [onTheLine] })} />)
 
     measureNamesAs(300)
-    rerender(<Pitch players={[{ ...onTheLine, name: 'Bukayo Saka' }]} ball={null} />)
+    rerender(<Pitch {...makePitchProps({ players: [{ ...onTheLine, name: 'Bukayo Saka' }] })} />)
 
     expect(findPart(container, '[data-player-name="saka"] text')).toHaveStyle(expectedStyle(onTheLine, 300))
   })

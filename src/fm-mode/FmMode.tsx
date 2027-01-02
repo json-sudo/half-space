@@ -5,8 +5,8 @@ import { useControlsScreen } from '../controls-screen/useControlsScreen'
 import { useHeldWhileCovered } from '../controls-screen/useHeldWhileCovered'
 import { FormationPicker } from '../formations/FormationPicker'
 import { getFormationName } from '../formations/formationsForMode'
-import { ModeLayout } from '../layout/ModeLayout'
-import { Pitch } from '../pitch/Pitch'
+import { getAttackingTeam, listVisitingOrder } from '../plan/fmMode/fmModePlanQueries'
+import { PitchWithPanel } from '../player-panel/PitchWithPanel'
 import { listPitchPlayers } from './listPitchPlayers'
 import { useFmModePlan } from './useFmModePlan'
 
@@ -37,9 +37,15 @@ export function FmMode() {
       <VisuallyHidden>
         <h1>FM mode</h1>
       </VisuallyHidden>
-      <ModeLayout left={formationPicker} right={null}>
-        <Pitch players={listPitchPlayers(shownPlan)} ball={null} />
-      </ModeLayout>
+      <PitchWithPanel
+        left={formationPicker}
+        right={null}
+        panelSide="right"
+        players={listPitchPlayers(shownPlan)}
+        ball={null}
+        attackingTeam={getAttackingTeam(shownPlan)}
+        visitingOrder={listVisitingOrder(shownPlan)}
+      />
       <ControlsScreen>{formationPicker}</ControlsScreen>
     </>
   )

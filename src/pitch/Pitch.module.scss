@@ -1,4 +1,4 @@
-$short-window-height: 500px;
+@use '../styles/breakpoint' as *;
 
 .frame {
   position: relative;
@@ -6,7 +6,7 @@ $short-window-height: 500px;
   flex: 1;
   min-height: 0;
 
-  @media (height < $short-window-height) {
+  @include short-window {
     flex: none;
   }
 }
@@ -18,9 +18,23 @@ $short-window-height: 500px;
   width: 100%;
   height: 100%;
   overflow: visible;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 
-  @media (height < $short-window-height) {
+  @include short-window {
     position: static;
     height: auto;
+  }
+
+  [data-selects] {
+    cursor: pointer;
+  }
+
+  [data-raised-copy]:not([data-raised]) {
+    visibility: hidden;
+  }
+
+  :focus {
+    outline: none;
   }
 }
