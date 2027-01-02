@@ -11,8 +11,8 @@ import { GRASS_STRIP_AT_ENDS, GRASS_STRIP_AT_SIDES, PitchMarkings } from './Pitc
 import { Player, type PitchPlayer } from './Player'
 import { PlayerNames } from './PlayerNames'
 import { RaisedCopy } from './RaisedCopy'
-import { findSelectableId } from './selectable'
 import { TRANSITION_MILLISECONDS } from './transition'
+import { type PitchMoves, useDrag } from './useDrag'
 import { useDrawnPlayers } from './useDrawnPlayers'
 import { useVisiting } from './useVisiting'
 
@@ -38,6 +38,8 @@ type Props = {
   selectedId: string | null
   move: Move | null
   lastMovedId: string | null
+  moves?: PitchMoves | undefined
+  readVisibleBottom?: (() => number) | undefined
   onSelect: (id: string | null) => void
   onOpen: (id: string) => void
   onVisit: (player: Element) => void
@@ -55,7 +57,25 @@ function findFirstOnPitch(players: readonly PitchPlayer[], ids: readonly (string
   return ids.find((id) => players.some((player) => player.id === id)) ?? null
 }
 
-export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId, move, lastMovedId, onSelect, onOpen, onVisit, ref }: Props) {
+function readWindowBottom(): number {
+  return window.innerHeight
+}
+
+export function Pitch({
+  players,
+  ball,
+  attackingTeam,
+  visitingOrder,
+  selectedId,
+  move,
+  lastMovedId,
+  moves,
+  readVisibleBottom = readWindowBottom,
+  onSelect,
+  onOpen,
+  onVisit,
+  ref,
+}: Props) {
   const { drawnPlayers, forget } = useDrawnPlayers(players)
   const movingId = move?.id ?? null
   const raisedId = findFirstOnPitch(players, [movingId, lastMovedId, selectedId])
@@ -65,12 +85,25 @@ export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId,
   const { pitchRef, tabStopId, findPlayer, focusPlayer, focusTabStop, visit, moveOrOpen } = useVisiting(stops, { onOpen, onVisit })
   useImperativeHandle(ref, () => ({ findPlayer, focusPlayer, focusTabStop }))
 
-  function selectOrDeselect({ target }: MouseEvent) {
-    const id = findSelectableId(target)
-    if (id !== null) {
-      focusPlayer(id)
-      onSelect(id)
-    } else if (target instanceof Element && target.closest('[data-pitch-surface]')) {
+  const drag = useDrag({
+    drawingRef: pitchRef,
+    moves,
+    isMoveUnderWay: move !== null,
+    onPickUp: focusPlayer,
+    onDrop: (id) => {
+      const dropped = id === selectedId ? findPlayer(id) : null
+      if (dropped) onVisit(dropped)
+    },
+    readVisibleBottom,
+  })
+
+  function selectOrDeselect(event: MouseEvent) {
+    const click = drag.readClick(event)
+    if (!click) return
+    if (click.id !== null) {
+      focusPlayer(click.id)
+      onSelect(click.id)
+    } else if (click.isOnSurface) {
       onSelect(null)
     }
   }
@@ -87,6 +120,9 @@ export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId,
         onClick={selectOrDeselect}
         onFocus={visit}
         onKeyDown={moveOrOpen}
+        data-dragging={drag.isDragging || undefined}
+        data-within-reach={drag.isWithinReach || undefined}
+        {...drag.handlers}
       >
         <g data-pitch-surface="">
           <PitchMarkings />

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { keepAbovePanel } from './keepAbovePanel'
+import { keepAbovePanel, readVisibleBottom } from './keepAbovePanel'
 
 function placedAt(bottom: number, { position = 'static', height = 48 } = {}): HTMLElement {
   const element = document.createElement('div')
@@ -60,5 +60,22 @@ describe('keeping a player above the stuck panel', () => {
     keepAbovePanel(placedAt(480), null)
 
     expect(scrollBy).not.toHaveBeenCalled()
+  })
+})
+
+describe('where the part of the window in view ends', () => {
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
+
+  it('is the top of the panel stuck to the bottom', () => {
+    expect(readVisibleBottom(stuckPanel())).toBe(435)
+  })
+
+  it.each([
+    { with: 'no panel', panel: () => null },
+    { with: 'a panel that is not stuck', panel: () => placedAt(480) },
+  ])('is the bottom of the window with $with', ({ panel }) => {
+    expect(readVisibleBottom(panel())).toBe(window.innerHeight)
   })
 })

@@ -2,6 +2,7 @@ import type { PitchCoordinates } from '../formations/startingCoordinates'
 import { PITCH_LENGTH, PITCH_WIDTH, toMetres } from '../plan/pitchMeasurements'
 import type { TeamId } from '../plan/teamId'
 import { GRASS_STRIP_AT_ENDS, GRASS_STRIP_AT_SIDES } from './PitchMarkings'
+import { type Box, doesShapeOverlap, type Point, type Shape } from './shapeGeometry'
 import { BALL_SHARE_OF_PITCH_WIDTH, OPPONENT_CORNER_SHARE, SHAPE_SIZE } from './shapeSizes'
 
 // A name is measured on the same scale as a shape, which is SHAPE_SIZE wide
@@ -21,11 +22,9 @@ const OUTLINE_REACH = NAME_OUTLINE_WIDTH / 2
 
 export type NameSpot = { x: number; y: number }
 
-type Point = { x: number; y: number }
-type Box = { left: number; right: number; top: number; bottom: number }
-type Shape = { ownerId: string | null; centre: Point; halfSize: number; cornerRadius: number }
+type OwnedShape = Shape & { ownerId: string | null }
 type Name = { id: string; centre: Point; width: number; spot: NameSpot }
-type Surroundings = { shapes: readonly Shape[]; grass: Box }
+type Surroundings = { shapes: readonly OwnedShape[]; grass: Box }
 
 type Scene = {
   players: readonly { id: string; team: TeamId; coordinates: PitchCoordinates }[]
@@ -50,7 +49,7 @@ function findGrass(unitsPerMetre: number): Box {
   }
 }
 
-function listShapes({ players, ball, playerShare }: Scene, unitsPerMetre: number): Shape[] {
+function listShapes({ players, ball, playerShare }: Scene, unitsPerMetre: number): OwnedShape[] {
   const halfPlayer = SHAPE_SIZE / 2
   const ballRadius = halfPlayer * (BALL_SHARE_OF_PITCH_WIDTH / playerShare)
   const playerShapes = players.map(({ id, team, coordinates }) => ({
@@ -85,14 +84,6 @@ function isInside(box: Box, outer: Box): boolean {
 
 function doBoxesOverlap(first: Box, second: Box): boolean {
   return first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom
-}
-
-function doesShapeOverlap({ centre, halfSize, cornerRadius }: Shape, box: Box): boolean {
-  const innerHalf = halfSize - cornerRadius
-  const across = Math.max(0, box.left - (centre.x + innerHalf), centre.x - innerHalf - box.right)
-  const down = Math.max(0, box.top - (centre.y + innerHalf), centre.y - innerHalf - box.bottom)
-
-  return Math.hypot(across, down) < cornerRadius
 }
 
 function findHomeSpot({ centre, width }: Omit<Name, 'id' | 'spot'>, grass: Box): NameSpot {

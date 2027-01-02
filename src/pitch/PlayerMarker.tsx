@@ -25,6 +25,7 @@ type OutlineProps = Pick<SVGProps<SVGElement>, 'className' | 'fill' | 'strokeWid
   team: TeamId
   size: number
   'data-rim'?: 'selected' | undefined
+  'data-outline'?: true
 }
 
 function Outline({ team, size, ...attributes }: OutlineProps) {
@@ -55,6 +56,7 @@ export function PlayerMarker({ team, isGoalkeeper, label, isSelected = false }: 
         fill={`var(--${colourName})`}
         strokeWidth={isSelected ? SELECTED_RIM_WIDTH : RIM_WIDTH}
         data-rim={isSelected ? 'selected' : undefined}
+        data-outline
       />
       {isSelected && (
         <>

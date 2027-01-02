@@ -2,6 +2,8 @@ import type { ComponentProps } from 'react'
 import { ModeLayout } from '../layout/ModeLayout'
 import type { Move } from '../pitch/moveReducer'
 import { Pitch } from '../pitch/Pitch'
+import type { PitchMoves } from '../pitch/useDrag'
+import { readVisibleBottom } from './keepAbovePanel'
 import { PlayerPanel } from './PlayerPanel'
 import { usePlayerSelection } from './usePlayerSelection'
 
@@ -9,6 +11,7 @@ type Props = Pick<ComponentProps<typeof Pitch>, 'players' | 'ball' | 'attackingT
   Pick<ComponentProps<typeof ModeLayout>, 'left' | 'right' | 'panelSide'> & {
     onNamePlayer: (playerId: string, typedName: string) => void
     move?: Move | null
+    moves?: PitchMoves
     lastMovedId?: string | null
     onSelectPlayer?: (id: string | null) => void
   }
@@ -23,6 +26,7 @@ export function PitchWithPanel({
   panelSide,
   onNamePlayer,
   move = null,
+  moves,
   lastMovedId = null,
   onSelectPlayer,
 }: Props) {
@@ -55,6 +59,8 @@ export function PitchWithPanel({
         visitingOrder={visitingOrder}
         selectedId={selection.selectedId}
         move={move}
+        moves={moves}
+        readVisibleBottom={() => readVisibleBottom(selection.panelRef.current)}
         lastMovedId={lastMovedId}
         onSelect={(id) => {
           selection.select(id)

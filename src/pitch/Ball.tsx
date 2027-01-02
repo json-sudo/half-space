@@ -28,6 +28,7 @@ export function BallShape({ isSelected = false }: { isSelected?: boolean }) {
         r={(SHAPE_SIZE - OUTLINE_WIDTH) / 2}
         strokeWidth={OUTLINE_WIDTH}
         data-rim={isSelected ? 'selected' : undefined}
+        data-outline
       />
       {isSelected && <circle className={styles['selectedLine']} {...SELECTED_LINE} />}
       <path className={styles['patch']} d={CENTRE_PATCH} />

@@ -26,7 +26,8 @@ export function NormalMode() {
   const { plan } = history
   const { isOpen: isPitchCovered, closeThenFocusSettingsButton } = useControlsScreen()
   const shownPlan = useHeldWhileCovered(plan, isPitchCovered)
-  const { move, cancel: cancelMove } = useNormalModeMove()
+  const moves = useNormalModeMove()
+  const { move, cancel: cancelMove } = moves
   const shownMove = useHeldWhileCovered(move, isPitchCovered)
   const drawnPlan = previewMove(shownPlan, shownMove)
   useCancelOnLeaving(cancelMove)
@@ -60,6 +61,7 @@ export function NormalMode() {
         players={listPitchPlayers(drawnPlan)}
         ball={{ coordinates: drawnPlan.ball, zone: findZoneInPlan(drawnPlan, drawnPlan.ball) }}
         move={shownMove}
+        moves={moves}
         lastMovedId={moveState.lastMovedId}
         onSelectPlayer={(id) => applyMoveAction({ type: 'select', id })}
         attackingTeam={shownPlan.attackingTeam}

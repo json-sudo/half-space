@@ -10,7 +10,6 @@ import type { useNormalModeMove } from '../normal-mode/useNormalModeMove'
 import { BALL_ID } from '../pitch/Ball'
 import { App } from './App'
 
-// Nothing on screen starts a move yet, so the tests take hold of the one the pitch will use
 const moveHolder = vi.hoisted(() => ({ current: null as ReturnType<typeof useNormalModeMove> | null }))
 
 vi.mock('../normal-mode/NormalMode', async (importOriginal) => {

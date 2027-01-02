@@ -20,14 +20,21 @@
   overflow: visible;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 
   @include short-window {
     position: static;
     height: auto;
   }
 
-  [data-selects] {
+  [data-selects],
+  &[data-within-reach] {
     cursor: pointer;
+  }
+
+  &[data-dragging],
+  &[data-dragging] * {
+    cursor: grabbing;
   }
 
   [data-raised-copy]:not([data-raised]) {
