@@ -28,6 +28,17 @@ function findContrast(first: string, second: string): number {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
+it.each([
+  { what: 'blue focus ring', colour: 'focus', background: 'ui' },
+  { what: 'blue focus ring', colour: 'focus', background: 'ui2' },
+  { what: 'blue focus ring', colour: 'focus', background: 'button' },
+  { what: 'grey focus ring of a disabled control', colour: 'focus-disabled', background: 'ui' },
+  { what: 'grey focus ring of a disabled control', colour: 'focus-disabled', background: 'ui2' },
+  { what: 'border of a field', colour: 'muted', background: 'ui' },
+])('the $what stands out from --$background behind it', ({ colour, background }) => {
+  expect(findContrast(colour, background)).toBeGreaterThanOrEqual(LEAST_CONTRAST)
+})
+
 describe.each([
   { ring: 'focus ring', colour: 'pitch-focus', edge: 'pitch-focus-edge' },
   { ring: 'selected rim', colour: 'highlight', edge: 'ink' },

@@ -1,3 +1,4 @@
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { boxOf } from './panel'
 
@@ -40,6 +41,7 @@ function inDialog(page: Page, button: string) {
 for (const { name, size, open, openedFrom, isStacked } of layouts) {
   test.describe(`the FM mode Reset dialog on ${name}`, () => {
     test.beforeEach(async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize(size)
       await openWithNamedStriker(page)
       await open(page)
@@ -59,6 +61,14 @@ for (const { name, size, open, openedFrom, isStacked } of layouts) {
           expect(cancel.y).toBeCloseTo(reset.y, 0)
         }
       }).toPass()
+    })
+
+    test('has no accessibility problems', async ({ page }) => {
+      await expect(inDialog(page, 'Cancel')).toBeFocused()
+
+      const { violations } = await new AxeBuilder({ page }).analyze()
+
+      expect(violations).toEqual([])
     })
 
     test('stays open for a click outside it', async ({ page }) => {

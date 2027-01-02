@@ -157,6 +157,46 @@ for (const { name, path, mobileButtons, desktopButtons } of modes) {
   })
 }
 
+const menusWithSomethingToDo = [
+  {
+    name: 'Normal mode',
+    path: '/',
+    change: async (page: Page) => {
+      await page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name: '4-3-3', exact: true }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+    },
+    enabledItem: 'Clear',
+  },
+  {
+    name: 'FM mode',
+    path: '/fm',
+    change: async (page: Page) => {
+      await page.getByRole('button', { name: /^Striker/ }).click()
+      await page.getByRole('textbox', { name: 'Name' }).fill('Saka')
+      await page.getByRole('textbox', { name: 'Name' }).press('Enter')
+    },
+    enabledItem: 'Reset',
+  },
+]
+
+for (const { name, path, change, enabledItem } of menusWithSomethingToDo) {
+  test(`the menu of ${name} has no accessibility problems with an item to press`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(path)
+    await change(page)
+
+    await page.getByRole('button', { name: 'Menu' }).focus()
+    await page.keyboard.press('Enter')
+    const item = page.getByRole('menuitem', { name: enabledItem })
+    await expect(item).toBeEnabled()
+    await item.hover()
+    const { violations } = await new AxeBuilder({ page }).analyze()
+
+    expect(violations).toEqual([])
+  })
+}
+
 test('the menu closes when the window becomes desktop wide', async ({ page }) => {
   await openAtWidth(page, '/', 390)
   await page.getByRole('button', { name: 'Menu' }).click()
