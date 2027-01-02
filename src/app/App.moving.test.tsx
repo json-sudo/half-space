@@ -89,7 +89,7 @@ function move() {
 }
 
 function pickUp(id: string): void {
-  act(() => move().start(id))
+  act(() => move().start(id, 'drag'))
 }
 
 function moveTo(coordinates: PitchCoordinates): void {

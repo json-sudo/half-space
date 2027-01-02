@@ -19,6 +19,8 @@ const LETTER_HEIGHT = 32
 // Room for the tails of letters
 const LETTER_DEPTH = 10
 const OUTLINE_REACH = NAME_OUTLINE_WIDTH / 2
+// How much further a name stands from a player with arrows round them, so that all four show
+const ARROW_CLEARANCE = 39
 
 export type NameSpot = { x: number; y: number }
 
@@ -31,7 +33,7 @@ type Scene = {
   names: readonly { id: string; width: number }[]
   ball: PitchCoordinates | null
   playerShare: number
-  movedSince?: { id: string; coordinates: PitchCoordinates }
+  movedSince?: { id: string; coordinates: PitchCoordinates; hasArrows: boolean }
 }
 
 function toUnits(coordinates: PitchCoordinates, unitsPerMetre: number): Point {
@@ -138,6 +140,20 @@ function keepSideWhileOnGrass(name: Name, grass: Box): NameSpot {
   return isRoomAtHeight(name, spot.y, grass) ? { x: home.x, y: spot.y } : home
 }
 
+function pushOut({ x, y }: NameSpot): NameSpot {
+  if (y === BASELINE_BESIDE) return { x: x + Math.sign(x) * ARROW_CLEARANCE, y }
+
+  return { x, y: y + Math.sign(y) * ARROW_CLEARANCE }
+}
+
+function standClearOfArrows(name: Name, grass: Box): NameSpot {
+  const { x } = findHomeSpot(name, grass)
+  const wanted = pushOut(name.spot)
+  const spots = [wanted, pushOut({ x, y: BASELINE_BELOW }), pushOut({ x, y: BASELINE_ABOVE })]
+
+  return spots.find((spot) => isInside(outlineAt(name, spot), grass)) ?? wanted
+}
+
 export function placeNames(scene: Scene): ReadonlyMap<string, NameSpot> {
   const unitsPerMetre = SHAPE_SIZE / (scene.playerShare * PITCH_WIDTH)
   const surroundings = { shapes: listShapes(scene, unitsPerMetre), grass: findGrass(unitsPerMetre) }
@@ -157,9 +173,10 @@ export function placeNames(scene: Scene): ReadonlyMap<string, NameSpot> {
   const { movedSince } = scene
   const shown = settled.map((name) => {
     if (name.id !== movedSince?.id) return name
-    const centre = toUnits(movedSince.coordinates, unitsPerMetre)
+    const moved = { ...name, centre: toUnits(movedSince.coordinates, unitsPerMetre) }
+    const kept = { ...moved, spot: keepSideWhileOnGrass(moved, surroundings.grass) }
 
-    return { ...name, spot: keepSideWhileOnGrass({ ...name, centre }, surroundings.grass) }
+    return movedSince.hasArrows ? { ...kept, spot: standClearOfArrows(kept, surroundings.grass) } : kept
   })
 
   return new Map(shown.map(({ id, spot }) => [id, spot]))

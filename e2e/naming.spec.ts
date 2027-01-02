@@ -266,7 +266,9 @@ const WHERE_RING_MEETS_NAME = 63
 function topmostWhereRingMeetsName(player: Locator) {
   return player.evaluate((button, unitsDown) => {
     button.scrollIntoView({ block: 'center' })
-    const ring = button.querySelector<SVGCircleElement>('[data-ring="focus"] circle')
+    const id = button.getAttribute('data-player')
+    const copy = document.querySelector(`[data-raised-copy="${id}"]`)
+    const ring = button.querySelector<SVGCircleElement>('[data-ring="focus"] circle') ?? copy?.querySelector('[data-ring="focus"] circle')
     const matrix = ring?.getScreenCTM()
     if (!matrix) return null
 

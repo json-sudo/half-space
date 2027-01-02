@@ -1,4 +1,5 @@
 import type { PointerEvent } from 'react'
+import type { PitchCoordinates } from '../formations/startingCoordinates'
 import { findPicked } from './findPicked'
 import { readPickableShapes } from './readDrawing'
 import { findSelectableId } from './selectable'
@@ -12,6 +13,7 @@ export type Press = {
   latest: Point
   grabOffset: Point
   gesture: 'tap' | 'drag' | 'neither'
+  spotBeforeDrag: PitchCoordinates | null
 }
 
 export function toPoint({ clientX, clientY }: PointerEvent): Point {
@@ -36,5 +38,6 @@ export function startPress(drawing: SVGSVGElement, event: PointerEvent): Press {
     latest: point,
     grabOffset: { x: centre.x - point.x, y: centre.y - point.y },
     gesture: 'tap',
+    spotBeforeDrag: null,
   }
 }

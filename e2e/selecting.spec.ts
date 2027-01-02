@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { focusRingOf } from './drag'
 import { boxOf, expectAbovePanel, scrollToPutNearBottom } from './panel'
 import { readPlayers, skipRunningTransitionsTo } from './transitions'
 
@@ -45,12 +46,8 @@ function closeButton(page: Page) {
   return panel(page).getByRole('button', { name: 'Close' })
 }
 
-function focusRing(player: Locator) {
-  return player.locator('[data-ring="focus"]')
-}
-
 async function expectNoKeyboardRing(player: Locator) {
-  await expect(focusRing(player)).toBeHidden()
+  await expect(await focusRingOf(player)).toBeHidden()
   await expect(player).toHaveCSS('outline-style', 'none')
 }
 
@@ -184,7 +181,7 @@ for (const { name: mode, path, panelSide } of modes) {
     await tabIntoPitch(page)
     await page.keyboard.press('ArrowRight')
     const second = await focusedName(page)
-    await expect(focusRing(page.locator(':focus'))).toBeVisible()
+    await expect(await focusRingOf(page.locator(':focus'))).toBeVisible()
 
     await page.keyboard.press('Tab')
     expect(await pitch(page).locator(':focus').count()).toBe(0)
@@ -237,7 +234,7 @@ for (const { name: mode, path, panelSide } of modes) {
 
     await expect(panel(page)).toHaveCount(0)
     await expect(striker(page)).toBeFocused()
-    await expect(focusRing(striker(page))).toBeVisible()
+    await expect(await focusRingOf(striker(page))).toBeVisible()
   })
 
   test(`${mode} has no accessibility problems with the panel open`, async ({ page }) => {
@@ -301,7 +298,7 @@ test('the keys after a click show the ring on the player they reach', async ({ p
 
   await page.keyboard.press('ArrowRight')
 
-  await expect(focusRing(page.locator(':focus'))).toBeVisible()
+  await expect(await focusRingOf(page.locator(':focus'))).toBeVisible()
 })
 
 test('a click on empty grass deselects, and a click beside the pitch does not', async ({ page }) => {

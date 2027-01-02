@@ -3,9 +3,10 @@ import { BALL_ID } from './Ball'
 import { moveReducer, type MoveAction, type MoveState, NOTHING_MOVING } from './moveReducer'
 
 const from = { x: 50, y: 50 }
-const startSaka = { type: 'start', id: 'saka', from } as const
-const startRice = { type: 'start', id: 'rice', from: { x: 20, y: 20 } } as const
-const startBall = { type: 'start', id: BALL_ID, from } as const
+const way = 'drag'
+const startSaka = { type: 'start', id: 'saka', way, from } as const
+const startRice = { type: 'start', id: 'rice', way, from: { x: 20, y: 20 } } as const
+const startBall = { type: 'start', id: BALL_ID, way, from } as const
 const finish = { type: 'finish' } as const
 const cancel = { type: 'cancel' } as const
 
@@ -22,9 +23,9 @@ function apply(...actions: readonly MoveAction[]): MoveState {
 }
 
 describe('a move', () => {
-  it('holds who is moving, where from and where to', () => {
-    expect(apply(startSaka).move).toEqual({ id: 'saka', from, to: from })
-    expect(apply(startSaka, moveTo(60, 70), moveTo(61, 72)).move).toEqual({ id: 'saka', from, to: { x: 61, y: 72 } })
+  it('holds who is moving, how, where from and where to', () => {
+    expect(apply(startSaka).move).toEqual({ id: 'saka', way, from, to: from })
+    expect(apply(startSaka, moveTo(60, 70), moveTo(61, 72)).move).toEqual({ id: 'saka', way, from, to: { x: 61, y: 72 } })
   })
 
   it.each([

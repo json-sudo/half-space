@@ -32,15 +32,16 @@ type Scene = {
   ball?: { across: number; along: number }
   share?: number
   moved?: Standing
+  hasArrows?: boolean
 }
 
-function place({ players, named = ['saka'], width = WIDTH, ball, share = playerShare, moved }: Scene) {
+function place({ players, named = ['saka'], width = WIDTH, ball, share = playerShare, moved, hasArrows = false }: Scene) {
   return placeNames({
     players: players.map(({ id, team, across, along }) => ({ id, team, coordinates: toCoordinates({ across, along }) })),
     names: named.map((id) => ({ id, width })),
     ball: ball ? toCoordinates(ball) : null,
     playerShare: share,
-    ...(moved && { movedSince: { id: moved.id, coordinates: toCoordinates(moved) } }),
+    ...(moved && { movedSince: { id: moved.id, coordinates: toCoordinates(moved), hasArrows } }),
   })
 }
 
@@ -278,5 +279,45 @@ describe('a name on the move', () => {
 
     expect(isBelow(spotOf({ ...scene, moved: underRice }, 'rice'))).toBe(true)
     expect(isAbove(spotOf({ players: [underRice, rice], named: ['rice'] }, 'rice'))).toBe(true)
+  })
+})
+
+const heldSpot = (moved: Standing) => spotOf({ players: [moved], moved, hasArrows: true }, moved.id)
+const draggedSpot = (moved: Standing) => spotOf({ players: [moved], moved }, moved.id)
+
+describe('the name of a player with arrows round them', () => {
+  // In the units of a player, how far from their middle the arrows reach, and the letters from the baseline
+  const ARROW_REACH = 91
+  const LETTER_HEIGHT = 32
+  const LETTER_DEPTH = 10
+
+  it('stands past the bottom arrow when it was below them', () => {
+    expect(heldSpot(saka).y - LETTER_HEIGHT).toBeGreaterThan(ARROW_REACH)
+    expect(heldSpot(saka).x).toBe(draggedSpot(saka).x)
+  })
+
+  it('stands past the top arrow when it was above them', () => {
+    const onTheGoalLine = standing('saka', 34, 0)
+
+    expect(isAbove(draggedSpot(onTheGoalLine))).toBe(true)
+    expect(heldSpot(onTheGoalLine).y + LETTER_DEPTH).toBeLessThan(-ARROW_REACH)
+  })
+
+  it('stands past the arrow at the side when it was beside them', () => {
+    const crowded = [saka, under, over]
+    const before = spotOf({ players: crowded })
+    const after = spotOf({ players: crowded, moved: saka, hasArrows: true })
+
+    expect(isBeside(before)).toBe(true)
+    expect(Math.abs(after.x) - WIDTH / 2).toBeGreaterThan(ARROW_REACH)
+    expect(Math.sign(after.x)).toBe(Math.sign(before.x))
+    expect(after.y).toBe(before.y)
+  })
+
+  it('goes above them when there is no room further below', () => {
+    const nearTheGoalLine = standing('saka', 34, 3.6)
+
+    expect(isBelow(draggedSpot(nearTheGoalLine))).toBe(true)
+    expect(heldSpot(nearTheGoalLine).y + LETTER_DEPTH).toBeLessThan(-ARROW_REACH)
   })
 })

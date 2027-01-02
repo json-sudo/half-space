@@ -28,7 +28,8 @@
   }
 
   [data-selects],
-  &[data-within-reach] {
+  &[data-within-reach],
+  &[data-placing] {
     cursor: pointer;
   }
 

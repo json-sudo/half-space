@@ -1,7 +1,8 @@
 import { type MouseEvent, type PointerEvent, type RefObject, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import type { PitchCoordinates } from '../formations/startingCoordinates'
+import type { Move, PitchMoves } from './moveReducer'
 import { isOnPitchSurface, type Press, startPress, toPoint } from './press'
+import type { Point } from './shapeGeometry'
 import { toPitchCoordinates } from './readDrawing'
 import { findSelectableId } from './selectable'
 import { getDistanceBetween } from './shapeGeometry'
@@ -13,21 +14,15 @@ import { useScrollAtEdges } from './useScrollAtEdges'
 // In CSS pixels, a pointer that moves less than this has tapped
 const LEAST_DRAG_DISTANCE = 5
 
-export type PitchMoves = {
-  start: (id: string) => void
-  moveTo: (coordinates: PitchCoordinates) => void
-  finish: () => void
-  cancel: () => void
-}
-
-export type Click = { id: string | null; isOnSurface: boolean }
+export type Click = { id: string | null; isOnSurface: boolean; at: Point | null }
 
 type Options = {
   drawingRef: RefObject<SVGSVGElement | null>
   moves: PitchMoves | undefined
-  isMoveUnderWay: boolean
+  move: Move | null
   onPickUp: (id: string) => void
   onDrop: (id: string) => void
+  onEscapeMoveButton: () => void
   readVisibleBottom: () => number
 }
 
@@ -35,7 +30,7 @@ function leaveTextField(): void {
   if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
 }
 
-export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, readVisibleBottom }: Options) {
+export function useDrag({ drawingRef, moves, move, onPickUp, onDrop, onEscapeMoveButton, readVisibleBottom }: Options) {
   const pressRef = useRef<Press | null>(null)
   const releasedRef = useRef<Press | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -47,8 +42,16 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
   }
 
   function abandon() {
-    if (pressRef.current?.gesture === 'drag') cancelDrag()
+    const abandoned = pressRef.current
     pressRef.current = null
+    if (abandoned?.gesture !== 'drag') return
+
+    if (abandoned.spotBeforeDrag) {
+      moves?.moveTo(abandoned.spotBeforeDrag)
+      setIsDragging(false)
+    } else {
+      cancelDrag()
+    }
   }
 
   function press(event: PointerEvent) {
@@ -61,6 +64,7 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
     pressRef.current = started
     drawing.setPointerCapture(event.pointerId)
     if (started.pickedId !== null) leaveTextField()
+    if (move?.way === 'keyboard') moves?.cancel()
   }
 
   function follow({ latest, grabOffset }: Press) {
@@ -70,16 +74,17 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
   }
 
   function startDragging(current: Press): Press {
-    if (!moves || isMoveUnderWay || current.pickedId === null) return { ...current, gesture: 'neither' }
+    const isPartOfMove = move?.way === 'moveButton' && move.id === current.pickedId
+    if (!moves || current.pickedId === null || (move && !isPartOfMove)) return { ...current, gesture: 'neither' }
 
     onPickUp(current.pickedId)
-    moves.start(current.pickedId)
+    if (!isPartOfMove) moves.start(current.pickedId, 'drag')
     setIsDragging(true)
 
-    return { ...current, gesture: 'drag' }
+    return { ...current, gesture: 'drag', spotBeforeDrag: isPartOfMove ? move.to : null }
   }
 
-  function move(event: PointerEvent) {
+  function track(event: PointerEvent) {
     const current = pressRef.current
     if (!current) {
       reach.show(event)
@@ -96,7 +101,7 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
 
   function drop(dropped: Press) {
     follow(dropped)
-    flushSync(() => moves?.finish())
+    if (move?.way !== 'moveButton') flushSync(() => moves?.finish())
     setIsDragging(false)
     if (dropped.pickedId !== null) onDrop(dropped.pickedId)
   }
@@ -106,9 +111,10 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
     if (!current || event.pointerId !== current.pointerId) return
 
     const isDrop = current.gesture === 'drag'
+    const released = { ...current, latest: toPoint(event) }
     pressRef.current = null
-    releasedRef.current = isDrop ? { ...current, gesture: 'neither' } : current
-    if (isDrop) drop({ ...current, latest: toPoint(event) })
+    releasedRef.current = isDrop ? { ...released, gesture: 'neither' } : released
+    if (isDrop) drop(released)
   }
 
   function interrupt(event: PointerEvent) {
@@ -119,15 +125,16 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
     const released = releasedRef.current
     releasedRef.current = null
     // A keyboard or screen reader clicks the element itself, with no press before it
-    if (!released || detail === 0) return { id: findSelectableId(target), isOnSurface: isOnPitchSurface(target) }
+    if (!released || detail === 0) return { id: findSelectableId(target), isOnSurface: isOnPitchSurface(target), at: null }
 
-    return released.gesture === 'tap' ? { id: released.pickedId, isOnSurface: released.isOnSurface } : null
+    return released.gesture === 'tap' ? { id: released.pickedId, isOnSurface: released.isOnSurface, at: released.latest } : null
   }
 
   useHoldPageStill(drawingRef, pressRef)
   useEscapeDuringDrag(isDragging, () => {
     if (pressRef.current) pressRef.current = { ...pressRef.current, gesture: 'neither' }
-    cancelDrag()
+    flushSync(cancelDrag)
+    if (move?.way === 'moveButton') onEscapeMoveButton()
   })
   useScrollAtEdges(isDragging, { pressRef, readVisibleBottom, onScroll: follow })
 
@@ -137,7 +144,7 @@ export function useDrag({ drawingRef, moves, isMoveUnderWay, onPickUp, onDrop, r
     readClick,
     handlers: {
       onPointerDown: press,
-      onPointerMove: move,
+      onPointerMove: track,
       onPointerUp: release,
       onPointerCancel: interrupt,
       onLostPointerCapture: interrupt,

@@ -84,6 +84,16 @@ export function readNameEdges(name: Locator) {
   })
 }
 
+export function readSpotOnPitch(player: Locator) {
+  return player.evaluate((element) => (element instanceof SVGElement ? element.style.transform : ''))
+}
+
+export async function focusRingOf(player: Locator) {
+  const id = await player.getAttribute('data-player')
+
+  return player.page().locator(`[data-player="${id}"] [data-ring="focus"], [data-raised-copy="${id}"] [data-ring="focus"]`)
+}
+
 export function countAnimations(element: Locator) {
   return element.evaluate((drawn) => drawn.getAnimations().length)
 }

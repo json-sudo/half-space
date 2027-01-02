@@ -1,0 +1,15 @@
+.arrows {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.edge {
+  stroke: var(--pitch-focus-edge);
+  stroke-width: 14;
+}
+
+.colour {
+  stroke: var(--pitch-focus);
+  stroke-width: 7;
+}

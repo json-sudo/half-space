@@ -36,6 +36,7 @@ function handlePitchKey(event: KeyboardEvent, { stops, onOpen, focusPlayer }: Ke
 export function useVisiting(stops: readonly string[], { onOpen, onVisit }: Handlers) {
   const pitchRef = useRef<SVGSVGElement>(null)
   const [lastVisitedId, setLastVisitedId] = useState<string | null>(null)
+  const [keyboardReachedId, setKeyboardReachedId] = useState<string | null>(null)
   const tabStopId = lastVisitedId !== null && stops.includes(lastVisitedId) ? lastVisitedId : (stops[0] ?? null)
 
   function findPlayer(playerId: string): SVGElement | null {
@@ -59,12 +60,32 @@ export function useVisiting(stops: readonly string[], { onOpen, onVisit }: Handl
     const id = findSelectableId(target)
     if (id === null || !(target instanceof Element)) return
     setLastVisitedId(id)
+    setKeyboardReachedId(target.matches(':focus-visible') ? id : null)
     onVisit(target)
+  }
+
+  function leave() {
+    setKeyboardReachedId(null)
+  }
+
+  function reachByKeyboard({ target }: KeyboardEvent) {
+    setKeyboardReachedId(findSelectableId(target))
   }
 
   function moveOrOpen(event: KeyboardEvent) {
     handlePitchKey(event, { stops, onOpen, focusPlayer })
   }
 
-  return { pitchRef, tabStopId, findPlayer, focusPlayer, focusTabStop, visit, moveOrOpen }
+  return {
+    pitchRef,
+    tabStopId,
+    keyboardReachedId,
+    findPlayer,
+    focusPlayer,
+    focusTabStop,
+    visit,
+    leave,
+    reachByKeyboard,
+    moveOrOpen,
+  }
 }

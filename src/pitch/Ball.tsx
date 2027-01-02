@@ -5,6 +5,7 @@ import styles from './Ball.module.scss'
 import { describeBall } from './describePlayer'
 import { placeOnDrawing } from './placeOnDrawing'
 import { FocusRing } from './FocusRing'
+import { HeldArrows } from './HeldArrows'
 import { toPitchButton } from './selectable'
 import { BALL_SHARE_OF_PITCH_WIDTH, PLAYER_SHARE_OF_PITCH_WIDTH, SHAPE_SIZE } from './shapeSizes'
 import transitionStyles from './transition.module.scss'
@@ -42,9 +43,11 @@ type Props = {
   isSelected: boolean
   isTabStop: boolean
   isMoving: boolean
+  isHeld: boolean
+  shadowId: string
 }
 
-export function Ball({ coordinates, zone, isSelected, isTabStop, isMoving }: Props) {
+export function Ball({ coordinates, zone, isSelected, isTabStop, isMoving, isHeld, shadowId }: Props) {
   return (
     <g
       {...toPitchButton({ id: BALL_ID, description: describeBall(zone), isSelected, isTabStop })}
@@ -53,11 +56,12 @@ export function Ball({ coordinates, zone, isSelected, isTabStop, isMoving }: Pro
       className={transitionStyles['transition']}
       style={placeOnDrawing(coordinates)}
     >
-      <g transform={`scale(${SCALE})`}>
+      <g transform={`scale(${SCALE})`} filter={isHeld ? `url(#${shadowId})` : undefined} data-held-shadow={isHeld || undefined}>
         <BallShape isSelected={isSelected} />
       </g>
       <g transform={`scale(${RING_SCALE})`}>
         <FocusRing shapeRadius={RADIUS_AT_RING_SCALE} />
+        {isHeld && <HeldArrows shapeRadius={RADIUS_AT_RING_SCALE} />}
       </g>
     </g>
   )

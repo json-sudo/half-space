@@ -3,7 +3,8 @@
   fill: none;
 }
 
-[role='button']:focus-visible .ring {
+[role='button']:focus-visible .ring,
+[data-keyboard-reached] .ring {
   display: inline;
 }
 

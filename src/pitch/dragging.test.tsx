@@ -38,7 +38,7 @@ afterEach(() => {
 type Overrides = Parameters<typeof makePitchProps>[0]
 
 function renderPitch(overrides: Overrides = {}) {
-  const moves = { start: vi.fn(), moveTo: vi.fn(), finish: vi.fn(), cancel: vi.fn() }
+  const moves = { start: vi.fn(), moveTo: vi.fn(), moveBy: vi.fn(), finish: vi.fn(), cancel: vi.fn() }
   const onSelect = vi.fn()
   const onVisit = vi.fn()
   const props = makePitchProps({ players: [saka, rice], ball, visitingOrder: ['saka', 'rice'], moves, onSelect, onVisit, ...overrides })
@@ -84,7 +84,7 @@ describe('a drag', () => {
     movePointer(pointOnScreen(TARGET))
     release(pointOnScreen(TARGET))
 
-    expect(moves.start).toHaveBeenCalledExactlyOnceWith('saka')
+    expect(moves.start).toHaveBeenCalledExactlyOnceWith('saka', 'drag')
     expect(moves.moveTo).toHaveBeenLastCalledWith(closeTo(TARGET))
     expect(moves.finish).toHaveBeenCalledOnce()
     expect(moves.cancel).not.toHaveBeenCalled()
@@ -125,7 +125,7 @@ describe('a drag', () => {
 
     drag(pointOnScreen(ball.coordinates), pointOnScreen(TARGET), screen.getByTestId('ball'))
 
-    expect(moves.start).toHaveBeenCalledExactlyOnceWith(BALL_ID)
+    expect(moves.start).toHaveBeenCalledExactlyOnceWith(BALL_ID, 'drag')
     expect(moves.moveTo).toHaveBeenLastCalledWith(closeTo(TARGET))
   })
 
@@ -134,7 +134,7 @@ describe('a drag', () => {
 
     drag(offsetBy(onSaka, 18, 0), offsetBy(pointOnScreen(TARGET), 18, 0), pitch())
 
-    expect(moves.start).toHaveBeenCalledExactlyOnceWith('saka')
+    expect(moves.start).toHaveBeenCalledExactlyOnceWith('saka', 'drag')
     expect(moves.moveTo).toHaveBeenLastCalledWith(closeTo(TARGET))
   })
 
@@ -144,7 +144,7 @@ describe('a drag', () => {
 
     drag(onName, offsetBy(pointOnScreen(TARGET), -30, 20), findPart(container, '[data-name-text="saka"]'))
 
-    expect(moves.start).toHaveBeenCalledExactlyOnceWith('saka')
+    expect(moves.start).toHaveBeenCalledExactlyOnceWith('saka', 'drag')
     expect(moves.moveTo).toHaveBeenLastCalledWith(closeTo(TARGET))
   })
 
@@ -200,7 +200,7 @@ describe('what does not start a drag', () => {
   })
 
   it('a move already under way', () => {
-    const { moves } = renderPitch({ move: { id: 'rice', from: rice.coordinates, to: rice.coordinates } })
+    const { moves } = renderPitch({ move: { id: 'rice', way: 'drag', from: rice.coordinates, to: rice.coordinates } })
 
     drag(onSaka, pointOnScreen(TARGET))
 

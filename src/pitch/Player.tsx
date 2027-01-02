@@ -26,11 +26,12 @@ type Props = {
   isRaised: boolean
   isMoving: boolean
   isTabStop: boolean
+  hasRingInCopy: boolean
   forget: (playerId: string) => void
   nameTextId: string
 }
 
-export function Player({ player, isSelected, isRaised, isMoving, isTabStop, forget, nameTextId }: Props) {
+export function Player({ player, isSelected, isRaised, isMoving, isTabStop, hasRingInCopy, forget, nameTextId }: Props) {
   const { id, team, isGoalkeeper, label, name, coordinates, presence } = player
   useForgetOnceFaded(player, forget)
   const attributes =
@@ -40,7 +41,7 @@ export function Player({ player, isSelected, isRaised, isMoving, isTabStop, forg
     <PlayerSizedGroup {...attributes} coordinates={coordinates} presence={presence} isMoving={isMoving} data-player={id}>
       {name && <title>{name}</title>}
       <PlayerMarker team={team} isGoalkeeper={isGoalkeeper} label={name ? null : label} isSelected={isSelected && !isRaised} />
-      {presence !== 'leaving' && <FocusRing isSquare={team === 'opponent'} nameToRedrawId={name ? nameTextId : undefined} />}
+      {presence !== 'leaving' && !hasRingInCopy && <FocusRing isSquare={team === 'opponent'} nameToRedrawId={name ? nameTextId : undefined} />}
     </PlayerSizedGroup>
   )
 }

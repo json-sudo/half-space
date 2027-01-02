@@ -1,13 +1,23 @@
 import type { PitchCoordinates } from '../formations/startingCoordinates'
-import { stopAtPitchLines } from '../plan/pitchMeasurements'
+import { type PitchMetres, stopAtPitchLines } from '../plan/pitchMeasurements'
 import { BALL_ID } from './Ball'
 
-export type Move = { id: string; from: PitchCoordinates; to: PitchCoordinates }
+export type MoveWay = 'drag' | 'keyboard' | 'moveButton'
+
+export type Move = { id: string; way: MoveWay; from: PitchCoordinates; to: PitchCoordinates }
+
+export type PitchMoves = {
+  start: (id: string, way: MoveWay) => void
+  moveTo: (coordinates: PitchCoordinates) => void
+  moveBy: (metres: PitchMetres) => void
+  finish: () => void
+  cancel: () => void
+}
 
 export type MoveState = { move: Move | null; lastMovedId: string | null }
 
 export type MoveAction =
-  | { type: 'start'; id: string; from: PitchCoordinates }
+  | { type: 'start'; id: string; way: MoveWay; from: PitchCoordinates }
   | { type: 'moveTo'; coordinates: PitchCoordinates }
   | { type: 'finish' }
   | { type: 'cancel' }
@@ -23,7 +33,7 @@ export function moveReducer(state: MoveState, action: MoveAction): MoveState {
   const { move, lastMovedId } = state
   switch (action.type) {
     case 'start':
-      return move ? state : { ...state, move: { id: action.id, from: action.from, to: action.from } }
+      return move ? state : { ...state, move: { id: action.id, way: action.way, from: action.from, to: action.from } }
     case 'moveTo':
       return move ? { ...state, move: { ...move, to: stopAtPitchLines(action.coordinates) } } : state
     case 'finish':

@@ -22,21 +22,46 @@
     position: static;
     box-shadow: none;
   }
+
+  @include short-wide-window {
+    display: grid;
+    grid-template-areas: 'marker title field move close';
+    grid-template-columns: auto auto 1fr auto auto;
+    align-items: center;
+
+    &[data-moving] {
+      grid-template-areas:
+        'marker title keys close'
+        'text text keys close';
+      grid-template-columns: auto 1fr auto auto;
+
+      .marker,
+      .title {
+        align-self: end;
+      }
+    }
+  }
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: 0.625rem;
+
+  @include short-wide-window {
+    display: contents;
+  }
 }
 
 .marker {
+  grid-area: marker;
   flex: none;
   width: 2.125rem;
   height: 2.125rem;
 }
 
 .title {
+  grid-area: title;
   flex: 1;
   min-width: 0;
   line-height: 1.25;
@@ -54,8 +79,18 @@
   }
 }
 
+.move {
+  grid-area: move;
+
+  @include short-wide-window {
+    align-self: end;
+  }
+}
+
 .close {
   display: grid;
+  grid-area: close;
+  align-self: start;
   flex: none;
   place-items: center;
   width: 2.75rem;

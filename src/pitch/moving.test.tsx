@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { PitchCoordinates } from '../formations/startingCoordinates'
 import { BALL_ID } from './Ball'
@@ -27,8 +27,8 @@ const above = { '--mobile-name-x': '0px', '--mobile-name-y': '-66px' }
 
 type Overrides = Parameters<typeof makePitchProps>[0]
 
-function movingTo(id: string, to: PitchCoordinates, from = farAway): Move {
-  return { id, from, to }
+function movingTo(id: string, to: PitchCoordinates, from = farAway, way: Move['way'] = 'drag'): Move {
+  return { id, way, from, to }
 }
 
 function renderPitch(overrides: Overrides) {
@@ -41,6 +41,14 @@ function renderPitch(overrides: Overrides) {
 
 function listRaised(container: Element): string[] {
   return [...container.querySelectorAll('[data-raised-copy][data-raised]')].map((copy) => copy.getAttribute('data-raised-copy') ?? '')
+}
+
+function findButton(container: Element, id: string): SVGElement {
+  const button = container.querySelector<SVGElement>(`[data-player="${id}"]`)
+  if (!button) {
+    throw new Error(`No player with the id ${id}`)
+  }
+  return button
 }
 
 function listWithNoTransition(container: Element): Element[] {
@@ -141,5 +149,75 @@ describe('names during a move', () => {
     const { container } = renderPitch({ players: [moved, blocker], move: movingTo('saka', moved.coordinates, saka.coordinates) })
 
     expect(findPart(container, '[data-name-text="saka"]')).toHaveStyle(above)
+  })
+})
+
+describe('a player picked up with Space or the Move button', () => {
+  it.each(['keyboard', 'moveButton'] as const)('has four arrows and a shadow with %s', (way) => {
+    const { container } = renderPitch({ move: movingTo('saka', saka.coordinates, farAway, way) })
+    const copy = findPart(container, '[data-raised-copy="saka"]')
+
+    expect(copy.querySelector('[data-held-arrows]')).toBeInTheDocument()
+    expect(copy.querySelector('[data-held-shadow]')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-held-arrows]')).toHaveLength(1)
+  })
+
+  it.each(['keyboard', 'moveButton'] as const)('has four arrows and a shadow when it is the ball, with %s', (way) => {
+    const { container } = renderPitch({ move: movingTo(BALL_ID, farAway, farAway, way) })
+    const ball = findPart(container, '[data-testid="ball"]')
+
+    expect(ball.querySelector('[data-held-arrows]')).toBeInTheDocument()
+    expect(ball.querySelector('[data-held-shadow]')).toBeInTheDocument()
+    expect(container.querySelectorAll('[data-held-arrows]')).toHaveLength(1)
+  })
+
+  it('has its name stand clear of the arrows, until dropped', () => {
+    const { container, change } = renderPitch({ move: movingTo('saka', saka.coordinates, saka.coordinates, 'keyboard') })
+    const name = () => findPart(container, '[data-name-text="saka"]')
+
+    expect(name()).toHaveStyle({ '--mobile-name-y': '132px' })
+    change({ move: null })
+    expect(name()).toHaveStyle(below)
+  })
+
+  it('has neither while dragged', () => {
+    const { container } = renderPitch({ move: movingTo('saka', saka.coordinates) })
+
+    expect(container.querySelector('[data-held-arrows], [data-held-shadow]')).not.toBeInTheDocument()
+  })
+})
+
+describe('a player reached by keyboard', () => {
+  it('is drawn on top, ahead of the one just moved, with their ring', () => {
+    const { container } = renderPitch({ lastMovedId: 'saka', selectedId: 'saka', visitingOrder: ['rice', 'saka'] })
+
+    act(() => findButton(container, 'rice').focus())
+
+    expect(listRaised(container)).toEqual(['rice'])
+    expect(findPart(container, '[data-raised-copy="rice"]')).toHaveAttribute('data-keyboard-reached')
+    expect(container.querySelector('[data-raised-copy="rice"] [data-ring="focus"]')).toBeInTheDocument()
+  })
+
+  it('has their ring on the copy on top only, until the keyboard leaves them', () => {
+    const { container } = renderPitch({ visitingOrder: ['rice', 'saka'] })
+    const countRings = (part: string) => container.querySelectorAll(`${part} [data-ring="focus"]`).length
+
+    act(() => findButton(container, 'rice').focus())
+    expect(countRings('[data-player="rice"]')).toBe(0)
+    expect(countRings('[data-raised-copy="rice"]')).toBe(1)
+
+    act(() => findButton(container, 'rice').blur())
+    expect(countRings('[data-player="rice"]')).toBe(1)
+    expect(countRings('[data-raised-copy="rice"]')).toBe(0)
+  })
+
+  it('is no longer on top once the keyboard leaves them', () => {
+    const { container } = renderPitch({ lastMovedId: 'saka', visitingOrder: ['rice', 'saka'] })
+    act(() => findButton(container, 'rice').focus())
+
+    act(() => findButton(container, 'rice').blur())
+
+    expect(listRaised(container)).toEqual(['saka'])
+    expect(container.querySelector('[data-keyboard-reached]')).not.toBeInTheDocument()
   })
 })

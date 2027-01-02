@@ -30,7 +30,7 @@ export function listNameSpots({ players, visitingOrder, ball, move, widths }: Pr
     players: present.map((player) => (player.id === move?.id ? { ...player, coordinates: move.from } : player)),
     names,
     ball: move?.id === BALL_ID ? move.from : ball,
-    ...(move && { movedSince: { id: move.id, coordinates: move.to } }),
+    ...(move && { movedSince: { id: move.id, coordinates: move.to, hasArrows: move.way !== 'drag' } }),
   }
   const onMobile = placeNames({ ...sceneAsTheMoveBegan, playerShare: PLAYER_SHARE_OF_PITCH_WIDTH.mobile })
   const onDesktop = placeNames({ ...sceneAsTheMoveBegan, playerShare: PLAYER_SHARE_OF_PITCH_WIDTH.desktop })

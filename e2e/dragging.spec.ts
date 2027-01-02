@@ -5,6 +5,7 @@ import {
   countAnimations,
   drag,
   expectAt,
+  focusRingOf,
   leftBack,
   offsetBy,
   openWithPlayers,
@@ -103,7 +104,7 @@ test('the dragged player is focused with no keyboard ring, and the pointer is a 
   await page.mouse.up()
 
   await expect(striker(page)).toBeFocused()
-  await expect(striker(page).locator('[data-ring="focus"]')).toBeHidden()
+  await expect(await focusRingOf(striker(page))).toBeHidden()
   await expect(striker(page)).toHaveCSS('outline-style', 'none')
 })
 

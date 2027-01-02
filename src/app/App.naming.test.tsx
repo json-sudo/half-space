@@ -86,14 +86,14 @@ describe('the name box', () => {
     expect(within(screen.getByRole('region', { name: 'Striker' })).getByRole('textbox', { name: 'Name' })).toHaveValue('')
   })
 
-  it('is not in the ball panel, where Enter goes to the close button', async () => {
+  it('is not in the ball panel, where Enter goes to the Move button', async () => {
     openAt('/')
     focus(button(/^Ball/))
 
     await userEvent.keyboard('{Enter}')
 
     expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
-    expect(button('Close')).toHaveFocus()
+    expect(button('Move')).toHaveFocus()
   })
 
   it('is not given focus by a click, so a phone keeps its keyboard closed', async () => {

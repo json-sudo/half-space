@@ -5,15 +5,18 @@ import type { TeamId } from '../plan/teamId'
 import type { Zone } from '../plan/zones'
 import { Ball, BALL_ID } from './Ball'
 import { describePitch } from './describePlayer'
-import type { Move } from './moveReducer'
+import { HeldShadow } from './HeldShadow'
+import type { Move, PitchMoves } from './moveReducer'
 import styles from './Pitch.module.scss'
 import { GRASS_STRIP_AT_ENDS, GRASS_STRIP_AT_SIDES, PitchMarkings } from './PitchMarkings'
 import { Player, type PitchPlayer } from './Player'
 import { PlayerNames } from './PlayerNames'
 import { RaisedCopy } from './RaisedCopy'
+import { toPitchCoordinates } from './readDrawing'
 import { TRANSITION_MILLISECONDS } from './transition'
-import { type PitchMoves, useDrag } from './useDrag'
+import { type Click, useDrag } from './useDrag'
 import { useDrawnPlayers } from './useDrawnPlayers'
+import { useKeyboardMove } from './useKeyboardMove'
 import { useVisiting } from './useVisiting'
 
 const VIEW_BOX = [-GRASS_STRIP_AT_SIDES, -GRASS_STRIP_AT_ENDS, PITCH_WIDTH + 2 * GRASS_STRIP_AT_SIDES, PITCH_LENGTH + 2 * GRASS_STRIP_AT_ENDS].join(
@@ -43,6 +46,7 @@ type Props = {
   onSelect: (id: string | null) => void
   onOpen: (id: string) => void
   onVisit: (player: Element) => void
+  onEscapeMoveButton?: () => void
   ref?: Ref<PitchHandle>
 }
 
@@ -74,21 +78,28 @@ export function Pitch({
   onSelect,
   onOpen,
   onVisit,
+  onEscapeMoveButton = () => undefined,
   ref,
 }: Props) {
   const { drawnPlayers, forget } = useDrawnPlayers(players)
   const movingId = move?.id ?? null
-  const raisedId = findFirstOnPitch(players, [movingId, lastMovedId, selectedId])
+  const heldId = move && move.way !== 'drag' ? move.id : null
   const stops = listStops(visitingOrder, players, ball)
   const nameIdPrefix = useId()
   const getNameTextId = (playerId: string) => `${nameIdPrefix}${playerId}`
-  const { pitchRef, tabStopId, findPlayer, focusPlayer, focusTabStop, visit, moveOrOpen } = useVisiting(stops, { onOpen, onVisit })
+  const shadowId = `${nameIdPrefix}held-shadow`
+  const visiting = useVisiting(stops, { onOpen, onVisit })
+  const { pitchRef, tabStopId, keyboardReachedId, findPlayer, focusPlayer, focusTabStop } = visiting
+  const raisedId = findFirstOnPitch(players, [movingId, keyboardReachedId, lastMovedId, selectedId])
+  const raisedWithRingId = raisedId === keyboardReachedId ? raisedId : null
   useImperativeHandle(ref, () => ({ findPlayer, focusPlayer, focusTabStop }))
+  const keyboardMove = useKeyboardMove({ move, moves })
 
   const drag = useDrag({
     drawingRef: pitchRef,
     moves,
-    isMoveUnderWay: move !== null,
+    move,
+    onEscapeMoveButton,
     onPickUp: focusPlayer,
     onDrop: (id) => {
       const dropped = id === selectedId ? findPlayer(id) : null
@@ -97,9 +108,27 @@ export function Pitch({
     readVisibleBottom,
   })
 
+  function findSpot({ id, at }: Click): PitchCoordinates | null {
+    if (at) return pitchRef.current && toPitchCoordinates(pitchRef.current, at)
+    if (id === BALL_ID) return ball?.coordinates ?? null
+
+    return players.find((player) => player.id === id)?.coordinates ?? null
+  }
+
+  function placeAt(click: Click) {
+    if (click.id === null && !click.isOnSurface) return
+    const spot = findSpot(click)
+    if (spot) moves?.moveTo(spot)
+  }
+
   function selectOrDeselect(event: MouseEvent) {
     const click = drag.readClick(event)
     if (!click) return
+    if (move?.way === 'moveButton') {
+      placeAt(click)
+      return
+    }
+    if (move?.way === 'keyboard') moves?.cancel()
     if (click.id !== null) {
       focusPlayer(click.id)
       onSelect(click.id)
@@ -118,12 +147,23 @@ export function Pitch({
         role="group"
         aria-label={describePitch(attackingTeam)}
         onClick={selectOrDeselect}
-        onFocus={visit}
-        onKeyDown={moveOrOpen}
+        onFocus={visiting.visit}
+        onBlur={(event) => {
+          visiting.leave()
+          keyboardMove.handleBlur(event)
+        }}
+        onKeyDown={(event) => {
+          visiting.reachByKeyboard(event)
+          if (!keyboardMove.handleKeyDown(event)) visiting.moveOrOpen(event)
+        }}
         data-dragging={drag.isDragging || undefined}
+        data-placing={move?.way === 'moveButton' || undefined}
         data-within-reach={drag.isWithinReach || undefined}
         {...drag.handlers}
       >
+        <defs>
+          <HeldShadow id={shadowId} />
+        </defs>
         <g data-pitch-surface="">
           <PitchMarkings />
         </g>
@@ -136,6 +176,7 @@ export function Pitch({
             isRaised={player.id === raisedId}
             isMoving={player.id === movingId}
             isTabStop={player.id === tabStopId}
+            hasRingInCopy={player.id === raisedWithRingId}
             forget={forget}
             nameTextId={getNameTextId(player.id)}
           />
@@ -148,10 +189,23 @@ export function Pitch({
               isRaised={player.id === raisedId}
               isSelected={player.id === selectedId}
               isMoving={player.id === movingId}
+              isHeld={player.id === heldId}
+              isKeyboardReached={player.id === raisedWithRingId}
+              nameTextId={getNameTextId(player.id)}
+              shadowId={shadowId}
             />
           ))}
         </g>
-        {ball && <Ball {...ball} isSelected={selectedId === BALL_ID} isTabStop={tabStopId === BALL_ID} isMoving={movingId === BALL_ID} />}
+        {ball && (
+          <Ball
+            {...ball}
+            isSelected={selectedId === BALL_ID}
+            isTabStop={tabStopId === BALL_ID}
+            isMoving={movingId === BALL_ID}
+            isHeld={heldId === BALL_ID}
+            shadowId={shadowId}
+          />
+        )}
       </svg>
     </div>
   )
