@@ -12,14 +12,15 @@ const SCALES: CSSProperties & Record<`--${string}`, number> = {
   '--desktop-player-scale': (PLAYER_SHARE_OF_PITCH_WIDTH.desktop * PITCH_WIDTH) / SHAPE_SIZE,
 }
 
-type PlayerSizedGroupProps = ComponentProps<'g'> & { coordinates: PitchCoordinates; presence: Presence }
+type PlayerSizedGroupProps = ComponentProps<'g'> & { coordinates: PitchCoordinates; presence: Presence; isMoving: boolean }
 
-export function PlayerSizedGroup({ coordinates, presence, children, ...attributes }: PlayerSizedGroupProps) {
+export function PlayerSizedGroup({ coordinates, presence, isMoving, children, ...attributes }: PlayerSizedGroupProps) {
   return (
     <g
       {...attributes}
       className={transitionStyles['transition']}
       data-presence={presence === 'staying' ? undefined : presence}
+      data-moving={isMoving || undefined}
       style={placeOnDrawing(coordinates)}
     >
       <g className={styles['playerSized']} style={SCALES}>

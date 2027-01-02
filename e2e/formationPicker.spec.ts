@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { expectControlsClosed, openWithPitchShowing, showControls } from './controls'
 import { showPitch } from './showPitch'
 
 const DESKTOP = { width: 1440, height: 900 }
@@ -183,20 +184,29 @@ test.describe('on a touch screen', () => {
   })
 })
 
+async function expectChosen(page: Page, formationName: string) {
+  await showControls(page)
+  await expect(moreOrChosenButton(page)).toHaveText(formationName)
+  await page.keyboard.press('Escape')
+  await expectControlsClosed(page)
+}
+
 test('both plans and the undo steps survive switching modes', async ({ page }) => {
-  await openOnDesktop(page, '/')
+  await openWithPitchShowing(page, '/')
+  await showControls(page)
   await chooseFromList(page, '4-4-2')
   await page.getByRole('link', { name: 'FM mode' }).click()
+  await showControls(page)
   await chooseFromList(page, '3-5-2')
 
   await page.getByRole('link', { name: 'Normal mode' }).click()
 
   await expect(page.locator(PITCH_PLAYERS)).toHaveCount(10)
-  await expect(moreOrChosenButton(page)).toHaveText('4-4-2')
+  await expectChosen(page, '4-4-2')
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.locator(PITCH_PLAYERS)).toHaveCount(0)
   await page.getByRole('link', { name: 'FM mode' }).click()
-  await expect(moreOrChosenButton(page)).toHaveText('3-5-2')
+  await expectChosen(page, '3-5-2')
 })
 
 test('Undo, Redo and Clear in the header work on the plan', async ({ page }) => {
@@ -244,5 +254,26 @@ test('the shortcuts undo and redo, and are ignored while typing a search', async
   await page.keyboard.type('44')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(searchBox(page)).toBeFocused()
+  await expect(players).toHaveCount(10)
+})
+
+test('the shortcuts undo and redo, and are ignored while typing a name', async ({ page }) => {
+  await openWithPitchShowing(page, '/')
+  await showControls(page)
+  await button(page, '4-3-3').click()
+  await expectControlsClosed(page)
+  const players = page.locator(PITCH_PLAYERS)
+  await expect(players).toHaveCount(10)
+
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(players).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+Shift+z')
+  await expect(players).toHaveCount(10)
+
+  await page.getByRole('button', { name: /^Striker/ }).click()
+  const nameBox = page.getByRole('textbox', { name: 'Name' })
+  await nameBox.pressSequentially('Saka')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(nameBox).toBeFocused()
   await expect(players).toHaveCount(10)
 })

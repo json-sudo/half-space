@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Pitch } from './Pitch'
 import type { PitchPlayer } from './Player'
-import { placeName } from './placeName'
+import { placeNames } from './placeNames'
 import { PLAYER_SHARE_OF_PITCH_WIDTH } from './shapeSizes'
 import { centreBall, findPart, makePitchProps } from './testHelpers'
 
@@ -45,16 +45,28 @@ function holdBackFonts(): () => void {
   return () => finishLoading?.()
 }
 
-function expectedStyle({ coordinates }: PitchPlayer, width: number, { lineCount = 1 } = {}) {
-  const onMobile = placeName({ coordinates, width, lineCount, playerShare: PLAYER_SHARE_OF_PITCH_WIDTH.mobile })
-  const onDesktop = placeName({ coordinates, width, lineCount, playerShare: PLAYER_SHARE_OF_PITCH_WIDTH.desktop })
+function expectedStyle(player: PitchPlayer, width: number) {
+  const spotFor = (playerShare: number) =>
+    placeNames({ players: [player], names: [{ id: player.id, width }], ball: null, playerShare }).get(player.id)
+  const onMobile = spotFor(PLAYER_SHARE_OF_PITCH_WIDTH.mobile)
+  const onDesktop = spotFor(PLAYER_SHARE_OF_PITCH_WIDTH.desktop)
 
   return {
-    '--mobile-name-x': `${onMobile.x}px`,
-    '--mobile-name-y': `${onMobile.y}px`,
-    '--desktop-name-x': `${onDesktop.x}px`,
-    '--desktop-name-y': `${onDesktop.y}px`,
+    '--mobile-name-x': `${onMobile?.x}px`,
+    '--mobile-name-y': `${onMobile?.y}px`,
+    '--desktop-name-x': `${onDesktop?.x}px`,
+    '--desktop-name-y': `${onDesktop?.y}px`,
   }
+}
+
+const below = { '--mobile-name-x': '0px', '--mobile-name-y': '93px', '--desktop-name-x': '0px', '--desktop-name-y': '93px' }
+const above = { '--mobile-name-x': '0px', '--mobile-name-y': '-66px', '--desktop-name-x': '0px', '--desktop-name-y': '-66px' }
+
+// 3.4 metres down the pitch from Saka, where a name under Saka would be
+const underSaka: PitchPlayer = { ...saka, id: 'under', name: null, coordinates: { x: 50, y: 46.75 } }
+
+function nameOf(pitch: Element, playerId: string): Element {
+  return findPart(pitch, `[data-player-name="${playerId}"] text`)
 }
 
 describe('a named player', () => {
@@ -65,12 +77,17 @@ describe('a named player', () => {
     expect(findPart(pitch, '[data-player-name="saka"] text')).toHaveTextContent('Saka')
   })
 
-  it('has a long name on two lines', () => {
+  it('has a name of 15 characters in full, on one line', () => {
     const pitch = renderPitch({ ...saka, name: 'Kevin de Bruyne' })
 
-    const lines = [...pitch.querySelectorAll('[data-player-name="saka"] tspan')].map((line) => line.textContent)
+    expect(nameOf(pitch, 'saka').textContent).toBe('Kevin de Bruyne')
+    expect(nameOf(pitch, 'saka').children).toHaveLength(0)
+  })
 
-    expect(lines).toEqual(['Kevin de', 'Bruyne'])
+  it('has a longer name cut at 15 characters', () => {
+    const pitch = renderPitch({ ...saka, name: longName })
+
+    expect(nameOf(pitch, 'saka').textContent).toBe('Alexander Oxlad…')
   })
 
   it('has the full name in the title of both the shape and the name, for hover and screen readers', () => {
@@ -80,7 +97,7 @@ describe('a named player', () => {
     expect(findPart(pitch, '[data-player-name="saka"] title').textContent).toBe(longName)
   })
 
-  it('keeps the shortened lines from screen readers', () => {
+  it('keeps the shortened name from screen readers', () => {
     const pitch = renderPitch({ ...saka, name: longName })
 
     expect(findPart(pitch, '[data-player-name="saka"]')).toHaveAttribute('aria-hidden', 'true')
@@ -137,13 +154,44 @@ describe('a named player', () => {
     expect(findPart(pitch, '[data-player-name="saka"] text')).toHaveStyle(expectedStyle(onTheLine, 300))
   })
 
-  it('has the name placed by its widest line', () => {
-    measureLinesBy((line) => line.length * 40)
-    const onTheLine = { ...saka, name: 'Kevin de Bruyne', coordinates: { x: 0, y: 50 } }
+  it('moves off a player it would cover', () => {
+    const pitch = renderPitch(saka, underSaka)
 
-    const pitch = renderPitch(onTheLine)
+    expect(nameOf(pitch, 'saka')).toHaveStyle(above)
+  })
 
-    expect(findPart(pitch, '[data-player-name="saka"] text')).toHaveStyle(expectedStyle(onTheLine, 'Kevin de'.length * 40, { lineCount: 2 }))
+  it('moves off the ball', () => {
+    const underTheName = { ...centreBall, coordinates: underSaka.coordinates }
+
+    const { container } = render(<Pitch {...makePitchProps({ players: [saka], ball: underTheName })} />)
+
+    expect(nameOf(container, 'saka')).toHaveStyle(above)
+  })
+
+  it('gives way to a name that comes earlier in the visiting order', () => {
+    measureNamesAs(200)
+    const rice = { ...saka, id: 'rice', name: 'Rice', coordinates: { x: 59, y: 50 } }
+
+    const { container } = render(<Pitch {...makePitchProps({ players: [saka, rice], visitingOrder: ['saka', 'rice'] })} />)
+
+    expect(nameOf(container, 'saka')).toHaveStyle(below)
+    expect(nameOf(container, 'rice')).toHaveStyle(above)
+  })
+
+  it('goes back once the player in the way has gone', () => {
+    const { container, rerender } = render(<Pitch {...makePitchProps({ players: [saka, underSaka] })} />)
+
+    rerender(<Pitch {...makePitchProps({ players: [saka] })} />)
+
+    expect(nameOf(container, 'saka')).toHaveStyle(below)
+  })
+
+  it('stays where it was while its player fades out', () => {
+    const { container, rerender } = render(<Pitch {...makePitchProps({ players: [saka, underSaka] })} />)
+
+    rerender(<Pitch {...makePitchProps({ players: [] })} />)
+
+    expect(nameOf(container, 'saka')).toHaveStyle(above)
   })
 })
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { keepAbovePanel } from './keepAbovePanel'
+import { keepAbovePanel, keepInView, readVisibleBottom } from './keepAbovePanel'
 
 function placedAt(bottom: number, { position = 'static', height = 48 } = {}): HTMLElement {
   const element = document.createElement('div')
@@ -26,13 +26,13 @@ describe('keeping a player above the stuck panel', () => {
     document.body.replaceChildren()
   })
 
-  it('scrolls the page by what the panel covers, and room for the rings', () => {
+  it('scrolls the page by what the panel covers, and room for the ring', () => {
     keepAbovePanel(placedAt(480), stuckPanel())
 
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, 57)
   })
 
-  it('scrolls for a player of whom only the rings would be covered', () => {
+  it('scrolls for a player of whom only the ring would be covered', () => {
     keepAbovePanel(placedAt(430), stuckPanel())
 
     expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, 7)
@@ -58,6 +58,68 @@ describe('keeping a player above the stuck panel', () => {
 
   it('does nothing with no panel', () => {
     keepAbovePanel(placedAt(480), null)
+
+    expect(scrollBy).not.toHaveBeenCalled()
+  })
+})
+
+describe('where the part of the window in view ends', () => {
+  afterEach(() => {
+    document.body.replaceChildren()
+  })
+
+  it('is the top of the panel stuck to the bottom', () => {
+    expect(readVisibleBottom(stuckPanel())).toBe(435)
+  })
+
+  it.each([
+    { with: 'no panel', panel: () => null },
+    { with: 'a panel that is not stuck', panel: () => placedAt(480) },
+  ])('is the bottom of the window with $with', ({ panel }) => {
+    expect(readVisibleBottom(panel())).toBe(window.innerHeight)
+  })
+})
+
+describe('keeping a moving player in view', () => {
+  const scrollBy = vi.fn()
+
+  beforeEach(() => {
+    vi.stubGlobal('scrollBy', scrollBy)
+    vi.stubGlobal('innerHeight', 499)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    scrollBy.mockClear()
+    document.body.replaceChildren()
+  })
+
+  it('scrolls up for a player above the window, with room for the arrows', () => {
+    keepInView(placedAt(20), stuckPanel())
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, expect.closeTo(-56.8))
+  })
+
+  it('scrolls down for a player under the stuck panel', () => {
+    keepInView(placedAt(480), stuckPanel())
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, expect.closeTo(73.8))
+  })
+
+  it('scrolls down for a player below the window, with no stuck panel', () => {
+    keepInView(placedAt(520), placedAt(200))
+
+    expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, expect.closeTo(49.8))
+  })
+
+  it('does not scroll for a player who can be seen', () => {
+    keepInView(placedAt(300), stuckPanel())
+
+    expect(scrollBy).not.toHaveBeenCalled()
+  })
+
+  it('does nothing with no player', () => {
+    keepInView(null, stuckPanel())
 
     expect(scrollBy).not.toHaveBeenCalled()
   })

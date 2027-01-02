@@ -25,14 +25,18 @@ export function getDistance(first: PitchCoordinates, second: PitchCoordinates): 
   return Math.hypot(across, along)
 }
 
-function stopAtLines(coordinate: number): number {
+function stopAtLine(coordinate: number): number {
   return Math.min(100, Math.max(0, coordinate))
+}
+
+export function stopAtPitchLines({ x, y }: PitchCoordinates): PitchCoordinates {
+  return { x: stopAtLine(x), y: stopAtLine(y) }
 }
 
 export function moveByMetres({ x, y }: PitchCoordinates, metres: PitchMetres): PitchCoordinates {
   const step = toCoordinates(metres)
 
-  return { x: stopAtLines(x + step.x), y: stopAtLines(y + step.y) }
+  return stopAtPitchLines({ x: x + step.x, y: y + step.y })
 }
 
 export function moveToOtherEnd({ x, y }: PitchCoordinates): PitchCoordinates {

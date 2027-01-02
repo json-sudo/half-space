@@ -1,5 +1,7 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { focusRingOf } from './drag'
+import { boxOf, expectAbovePanel, scrollToPutNearBottom } from './panel'
 import { readPlayers, skipRunningTransitionsTo } from './transitions'
 
 const DESKTOP_WIDTH = 1200
@@ -14,8 +16,47 @@ const SLOWED_DURATION = 600_000
 const MOST_DRIFT = 12
 
 const modes = [
-  { name: 'Normal mode', path: '/', panelSide: 'left' },
-  { name: 'FM mode', path: '/fm', panelSide: 'right' },
+  {
+    name: 'Normal mode',
+    path: '/',
+    panelSide: 'left',
+    visitingOrder: [
+      'Left back',
+      'Centre back',
+      'Centre back',
+      'Right back',
+      'Defensive midfielder',
+      'Central midfielder',
+      'Central midfielder',
+      'Left winger',
+      'Right winger',
+      'Striker',
+      'Ball',
+    ],
+    alike: [
+      [1, 2],
+      [5, 6],
+    ],
+  },
+  {
+    name: 'FM mode',
+    path: '/fm',
+    panelSide: 'right',
+    visitingOrder: [
+      'Goalkeeper',
+      'Left back',
+      'Left centre back',
+      'Right centre back',
+      'Right back',
+      'Defensive midfielder',
+      'Left central midfielder',
+      'Right central midfielder',
+      'Left winger',
+      'Right winger',
+      'Striker',
+    ],
+    alike: [],
+  },
 ]
 const windows = [
   { name: 'a phone', ...PHONE },
@@ -44,12 +85,8 @@ function closeButton(page: Page) {
   return panel(page).getByRole('button', { name: 'Close' })
 }
 
-function focusRing(player: Locator) {
-  return player.locator('[data-ring="focus"]')
-}
-
 async function expectNoKeyboardRing(player: Locator) {
-  await expect(focusRing(player)).toBeHidden()
+  await expect(await focusRingOf(player)).toBeHidden()
   await expect(player).toHaveCSS('outline-style', 'none')
 }
 
@@ -86,41 +123,14 @@ async function tabIntoPitch(page: Page) {
   }).toPass({ intervals: [0] })
 }
 
-async function boxOf(locator: Locator) {
-  const box = await locator.boundingBox()
-  if (!box) {
-    throw new Error('Nothing is on screen to measure')
+async function visitWithArrows(page: Page, count: number) {
+  const visited: (string | null)[] = []
+  for (let step = 0; step < count; step += 1) {
+    visited.push(await focusedId(page))
+    await page.keyboard.press('ArrowRight')
   }
-  return box
-}
 
-function scrollToPutNearBottom(player: Locator) {
-  return player.evaluate((element) => {
-    const { top, height } = element.getBoundingClientRect()
-    window.scrollBy(0, top + height / 2 - (window.innerHeight - 40))
-  })
-}
-
-async function readDrawnBottom(page: Page, player: Locator) {
-  const id = await player.getAttribute('data-player')
-
-  return page.locator(`[data-player="${id}"] circle, [data-raised-copy="${id}"][data-raised] circle`).evaluateAll((circles) =>
-    Math.max(
-      ...circles.map((circle) => {
-        const scale = circle instanceof SVGGraphicsElement ? (circle.getScreenCTM()?.a ?? 0) : 0
-        const lineWidth = Number.parseFloat(getComputedStyle(circle).strokeWidth) * scale
-
-        return circle.getBoundingClientRect().bottom + lineWidth / 2
-      }),
-    ),
-  )
-}
-
-async function expectAbovePanel(page: Page, player: Locator) {
-  await expect(async () => {
-    const panelBox = await boxOf(page.getByRole('region'))
-    expect(await readDrawnBottom(page, player)).toBeLessThanOrEqual(panelBox.y + 1)
-  }).toPass({ timeout: 2000 })
+  return visited
 }
 
 async function centreOf(locator: Locator) {
@@ -137,7 +147,7 @@ function readScroll(page: Page) {
   })
 }
 
-for (const { name: mode, path, panelSide } of modes) {
+for (const { name: mode, path, panelSide, visitingOrder, alike } of modes) {
   for (const { name, width, height } of windows) {
     test(`the pitch and panel of ${mode} fit on ${name}`, async ({ page }) => {
       await openAt(page, path, { width, height })
@@ -205,12 +215,12 @@ for (const { name: mode, path, panelSide } of modes) {
   })
 
   test(`Tab goes into the pitch of ${mode} once, and comes back to the same player`, async ({ page }) => {
-    await openAt(page, path, DESKTOP)
+    await openWithPlayers(page, path)
     await expect(pitch(page).locator('[tabindex="0"]')).toHaveCount(1)
     await tabIntoPitch(page)
     await page.keyboard.press('ArrowRight')
     const second = await focusedName(page)
-    await expect(focusRing(page.locator(':focus'))).toBeVisible()
+    await expect(await focusRingOf(page.locator(':focus'))).toBeVisible()
 
     await page.keyboard.press('Tab')
     expect(await pitch(page).locator(':focus').count()).toBe(0)
@@ -220,7 +230,7 @@ for (const { name: mode, path, panelSide } of modes) {
   })
 
   test(`the arrow keys, Home and End go round the players of ${mode}`, async ({ page }) => {
-    await openAt(page, path, DESKTOP)
+    await openWithPlayers(page, path)
     await tabIntoPitch(page)
     const first = await focusedId(page)
     const count = await pitch(page).getByRole('button').count()
@@ -233,29 +243,54 @@ for (const { name: mode, path, panelSide } of modes) {
     expect(await focusedId(page)).toBe(last)
     await page.keyboard.press('Home')
 
-    const visited: (string | null)[] = []
-    for (let step = 0; step < count; step += 1) {
-      visited.push(await focusedId(page))
-      await page.keyboard.press('ArrowRight')
-    }
+    const visited = await visitWithArrows(page, count)
     expect(new Set(visited).size).toBe(count)
     expect(visited.at(-1)).toBe(last)
     expect(await focusedId(page)).toBe(first)
   })
 
+  test(`the arrow keys visit the players of ${mode} from the goalkeeper up, left to right`, async ({ page }) => {
+    await openWithPlayers(page, path)
+    await tabIntoPitch(page)
+    await page.keyboard.press('Home')
+
+    const visited = await visitWithArrows(page, visitingOrder.length)
+
+    const button = (id: string | null | undefined) => pitch(page).locator(`[role="button"][data-selects="${id}"]`)
+    const names = await Promise.all(visited.map((id) => button(id).getAttribute('aria-label')))
+    expect(names.map((name) => name?.split(',')[0])).toEqual(visitingOrder)
+    for (const [left, right] of alike) {
+      const leftSpot = await centreOf(button(visited[left!]))
+      const rightSpot = await centreOf(button(visited[right!]))
+      expect(leftSpot.x).toBeLessThan(rightSpot.x)
+    }
+  })
+
+  test(`a screen reader swipes through the players of ${mode} in the order of the arrow keys`, async ({ page }) => {
+    await openWithPlayers(page, path)
+    const buttons = pitch(page).getByRole('button')
+    const pageOrder = await buttons.evaluateAll((all) => all.map((button) => button.getAttribute('data-selects')))
+
+    await tabIntoPitch(page)
+    await page.keyboard.press('Home')
+
+    expect(pageOrder).toEqual(await visitWithArrows(page, pageOrder.length))
+  })
+
   test(`Enter opens the panel of ${mode}, and Enter on Close goes back to the player`, async ({ page }) => {
-    await openAt(page, path, DESKTOP)
+    await openWithPlayers(page, path)
     await tabIntoPitch(page)
     await striker(page).focus()
 
     await page.keyboard.press('Enter')
-    await expect(closeButton(page)).toBeFocused()
+    await expect(panel(page).getByRole('textbox', { name: 'Name' })).toBeFocused()
     await expect(striker(page)).toHaveAttribute('aria-pressed', 'true')
+    await closeButton(page).focus()
     await page.keyboard.press('Enter')
 
     await expect(panel(page)).toHaveCount(0)
     await expect(striker(page)).toBeFocused()
-    await expect(focusRing(striker(page))).toBeVisible()
+    await expect(await focusRingOf(striker(page))).toBeVisible()
   })
 
   test(`${mode} has no accessibility problems with the panel open`, async ({ page }) => {
@@ -319,7 +354,7 @@ test('the keys after a click show the ring on the player they reach', async ({ p
 
   await page.keyboard.press('ArrowRight')
 
-  await expect(focusRing(page.locator(':focus'))).toBeVisible()
+  await expect(await focusRingOf(page.locator(':focus'))).toBeVisible()
 })
 
 test('a click on empty grass deselects, and a click beside the pitch does not', async ({ page }) => {

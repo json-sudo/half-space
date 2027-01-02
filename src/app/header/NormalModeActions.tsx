@@ -1,5 +1,6 @@
 import { useAnnounce } from '../../announcements/useAnnounce'
 import { useControlsScreen } from '../../controls-screen/useControlsScreen'
+import { useNormalModeMove } from '../../normal-mode/useNormalModeMove'
 import { useNormalModePlan } from '../../normal-mode/useNormalModePlan'
 import { wouldDoAnything } from '../../plan/normalMode/wouldDoAnything'
 import { ButtonsOrMenu } from './ButtonsOrMenu'
@@ -12,23 +13,29 @@ export function NormalModeActions({ hasModeCrashed }: { hasModeCrashed: boolean 
   const { plan, undoSteps, redoSteps } = history
   const { open: openControls } = useControlsScreen()
   const announce = useAnnounce()
+  const { move, cancel: cancelMove } = useNormalModeMove()
+  const canStep = !hasModeCrashed && !move
+  const canUndo = canStep && undoSteps.length > 0
+  const canRedo = canStep && redoSteps.length > 0
   const undo = () => {
-    if (undoSteps.length === 0) return
+    if (!canUndo) return
     makeChange({ type: 'undo' })
     announce('Undone')
   }
   const redo = () => {
-    if (redoSteps.length === 0) return
+    if (!canRedo) return
     makeChange({ type: 'redo' })
     announce('Redone')
   }
   useUndoShortcuts({ isOn: !hasModeCrashed, undo, redo })
   const clear = () => {
+    cancelMove()
     makeChange({ type: 'clear' })
     openControls()
     announce('Pitch cleared')
   }
   const reset = () => {
+    cancelMove()
     makeChange({ type: 'reset' })
     announce('Formation reset')
   }
@@ -41,8 +48,8 @@ export function NormalModeActions({ hasModeCrashed }: { hasModeCrashed: boolean 
 
   return (
     <>
-      <HeaderButton name="Undo" icon={<UndoIcon />} isDisabled={hasModeCrashed || undoSteps.length === 0} onPress={undo} />
-      <HeaderButton name="Redo" icon={<RedoIcon />} isDisabled={hasModeCrashed || redoSteps.length === 0} onPress={redo} />
+      <HeaderButton name="Undo" icon={<UndoIcon />} isDisabled={!canUndo} onPress={undo} />
+      <HeaderButton name="Redo" icon={<RedoIcon />} isDisabled={!canRedo} onPress={redo} />
       <ButtonsOrMenu actions={clearAndReset} hasModeCrashed={hasModeCrashed} />
     </>
   )

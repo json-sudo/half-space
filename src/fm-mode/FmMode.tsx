@@ -41,6 +41,7 @@ export function FmMode() {
         left={formationPicker}
         right={null}
         panelSide="right"
+        onNamePlayer={(playerId, typedName) => makeChange({ type: 'namePlayer', playerId, typedName })}
         players={listPitchPlayers(shownPlan)}
         ball={null}
         attackingTeam={getAttackingTeam(shownPlan)}

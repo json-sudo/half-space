@@ -1,5 +1,7 @@
 $desktop-width: 1200px;
 $short-window-height: 500px;
+// Room for the player panel's parts in one row
+$panel-row-width: 560px;
 
 @mixin desktop {
   @media (min-width: $desktop-width) {
@@ -9,6 +11,12 @@ $short-window-height: 500px;
 
 @mixin short-window {
   @media (height < $short-window-height) {
+    @content;
+  }
+}
+
+@mixin short-wide-window {
+  @media (height < $short-window-height) and ($panel-row-width <= width < $desktop-width) {
     @content;
   }
 }

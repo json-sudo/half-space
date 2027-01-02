@@ -12,6 +12,8 @@ export function makePitchProps(overrides: Partial<PitchProps> = {}): PitchProps 
     attackingTeam: 'myTeam',
     visitingOrder: [],
     selectedId: null,
+    move: null,
+    lastMovedId: null,
     onSelect: () => undefined,
     onOpen: () => undefined,
     onVisit: () => undefined,

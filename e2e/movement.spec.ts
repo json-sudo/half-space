@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { expectControlsClosed, openWithPitchShowing, showControls } from './controls'
 import {
   type Drawn,
   finishTransitions,
@@ -16,19 +17,21 @@ const SLOWED_DURATION = 600_000
 // A slowed player covers under a pixel between two reads, while a jump would be dozens
 const MOST_DRIFT = 12
 
-async function openOnDesktop(page: Page, path: string) {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(path)
-  await expect(page.getByRole('group', { name: 'Pitch' })).toBeVisible()
+function formationButton(page: Page, name: string) {
+  return page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name, exact: true })
 }
 
 async function choose(page: Page, formationName: string) {
-  await page.getByRole('group', { name: 'My team', exact: true }).getByRole('button', { name: formationName, exact: true }).click()
+  await showControls(page)
+  await formationButton(page, formationName).click()
+  await expectControlsClosed(page)
 }
 
 async function chooseFromList(page: Page, formationName: string) {
-  await choose(page, 'More')
+  await showControls(page)
+  await formationButton(page, 'More').click()
   await page.getByRole('option', { name: formationName, exact: true }).click()
+  await expectControlsClosed(page)
 }
 
 function expectSameSpots(actual: Drawn[], expected: Drawn[]) {
@@ -62,7 +65,7 @@ function countMoved(from: Drawn[], to: Drawn[]): number {
 }
 
 test('players move to a new formation over 0.75 seconds', async ({ page }) => {
-  await openOnDesktop(page, '/fm')
+  await openWithPitchShowing(page, '/fm')
   const before = await readPlayers(page)
   await pauseTransitionsAsTheyStart(page)
 
@@ -78,7 +81,7 @@ test('players move to a new formation over 0.75 seconds', async ({ page }) => {
 })
 
 test('a second change halfway through starts from where the players are', async ({ page }) => {
-  await openOnDesktop(page, '/fm')
+  await openWithPitchShowing(page, '/fm')
   await page.addStyleTag({ content: `svg { --transition-duration: ${SLOWED_DURATION}ms !important; }` })
   const before = await readPlayers(page)
   await chooseFromList(page, '4-4-2')
@@ -95,7 +98,7 @@ test('a second change halfway through starts from where the players are', async 
 })
 
 test('players fade in when they appear and fade out when they leave', async ({ page }) => {
-  await openOnDesktop(page, '/')
+  await openWithPitchShowing(page, '/')
   await pauseTransitionsAsTheyStart(page)
 
   await choose(page, '4-3-3')
@@ -121,7 +124,7 @@ test('players fade in when they appear and fade out when they leave', async ({ p
 
 test('with reduced motion, players are at their new spots straight away', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openOnDesktop(page, '/fm')
+  await openWithPitchShowing(page, '/fm')
   const before = await readPlayers(page)
 
   await chooseFromList(page, '4-4-2')
@@ -135,7 +138,7 @@ test('with reduced motion, players are at their new spots straight away', async 
 
 test('with reduced motion, players appear and disappear with no fade', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await openOnDesktop(page, '/')
+  await openWithPitchShowing(page, '/')
 
   await choose(page, '4-3-3')
 

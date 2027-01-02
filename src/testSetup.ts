@@ -25,3 +25,4 @@ Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true
 
 Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() } })
 Object.defineProperty(SVGElement.prototype, 'getComputedTextLength', { configurable: true, value: () => 0 })
+Object.defineProperty(Element.prototype, 'setPointerCapture', { configurable: true, value: () => undefined })

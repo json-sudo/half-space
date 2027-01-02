@@ -1,0 +1,26 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.8125rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &[data-hovered] {
+    background: var(--ui2);
+  }
+}
+
+.filled,
+.filled[data-hovered] {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--button-ink);
+}
