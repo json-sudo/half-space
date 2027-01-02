@@ -1,8 +1,9 @@
 import { createContext, useContext } from 'react'
+import type { MoveStore } from '../pitch/useMoveStore'
 import type { FailedChange } from '../plan/makeGuardedChange'
 import type { NormalModeHistory, NormalModeHistoryChange } from '../plan/normalMode/normalModeHistory'
 
-type NormalModePlanContextValue = {
+type NormalModePlanContextValue = MoveStore & {
   history: NormalModeHistory
   failedChange: FailedChange | null
   makeChange: (change: NormalModeHistoryChange) => void

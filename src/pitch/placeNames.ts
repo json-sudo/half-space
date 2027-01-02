@@ -32,6 +32,7 @@ type Scene = {
   names: readonly { id: string; width: number }[]
   ball: PitchCoordinates | null
   playerShare: number
+  movedSince?: { id: string; coordinates: PitchCoordinates }
 }
 
 function toUnits(coordinates: PitchCoordinates, unitsPerMetre: number): Point {
@@ -132,6 +133,20 @@ function findSpot(names: readonly Name[], name: Name, nameIndex: number, { shape
   return clearSpot ?? name.spot
 }
 
+function isRoomAtHeight(name: Omit<Name, 'id' | 'spot'>, y: number, grass: Box): boolean {
+  const { top, bottom } = outlineAt(name, { x: 0, y })
+
+  return top >= grass.top && bottom <= grass.bottom
+}
+
+function keepSideWhileOnGrass(name: Name, grass: Box): NameSpot {
+  const { spot } = name
+  const home = findHomeSpot(name, grass)
+  if (spot.y === BASELINE_BESIDE) return isInside(outlineAt(name, spot), grass) ? spot : home
+
+  return isRoomAtHeight(name, spot.y, grass) ? { x: home.x, y: spot.y } : home
+}
+
 export function placeNames(scene: Scene): ReadonlyMap<string, NameSpot> {
   const unitsPerMetre = SHAPE_SIZE / (scene.playerShare * PITCH_WIDTH)
   const surroundings = { shapes: listShapes(scene, unitsPerMetre), grass: findGrass(unitsPerMetre) }
@@ -148,5 +163,13 @@ export function placeNames(scene: Scene): ReadonlyMap<string, NameSpot> {
     namesAtHome,
   )
 
-  return new Map(settled.map(({ id, spot }) => [id, spot]))
+  const { movedSince } = scene
+  const shown = settled.map((name) => {
+    if (name.id !== movedSince?.id) return name
+    const centre = toUnits(movedSince.coordinates, unitsPerMetre)
+
+    return { ...name, spot: keepSideWhileOnGrass({ ...name, centre }, surroundings.grass) }
+  })
+
+  return new Map(shown.map(({ id, spot }) => [id, spot]))
 }

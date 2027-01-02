@@ -5,6 +5,7 @@ import type { TeamId } from '../plan/teamId'
 import type { Zone } from '../plan/zones'
 import { Ball, BALL_ID } from './Ball'
 import { describePitch } from './describePlayer'
+import type { Move } from './moveReducer'
 import styles from './Pitch.module.scss'
 import { GRASS_STRIP_AT_ENDS, GRASS_STRIP_AT_SIDES, PitchMarkings } from './PitchMarkings'
 import { Player, type PitchPlayer } from './Player'
@@ -35,6 +36,8 @@ type Props = {
   attackingTeam: TeamId
   visitingOrder: readonly string[]
   selectedId: string | null
+  move: Move | null
+  lastMovedId: string | null
   onSelect: (id: string | null) => void
   onOpen: (id: string) => void
   onVisit: (player: Element) => void
@@ -48,8 +51,14 @@ function listStops(visitingOrder: readonly string[], players: readonly PitchPlay
   return ball ? [...playerStops, BALL_ID] : playerStops
 }
 
-export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId, onSelect, onOpen, onVisit, ref }: Props) {
+function findFirstOnPitch(players: readonly PitchPlayer[], ids: readonly (string | null)[]): string | null {
+  return ids.find((id) => players.some((player) => player.id === id)) ?? null
+}
+
+export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId, move, lastMovedId, onSelect, onOpen, onVisit, ref }: Props) {
   const { drawnPlayers, forget } = useDrawnPlayers(players)
+  const movingId = move?.id ?? null
+  const raisedId = findFirstOnPitch(players, [movingId, lastMovedId, selectedId])
   const stops = listStops(visitingOrder, players, ball)
   const nameIdPrefix = useId()
   const getNameTextId = (playerId: string) => `${nameIdPrefix}${playerId}`
@@ -82,12 +91,14 @@ export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId,
         <g data-pitch-surface="">
           <PitchMarkings />
         </g>
-        <PlayerNames players={drawnPlayers} visitingOrder={stops} ball={ball?.coordinates ?? null} getTextId={getNameTextId} />
+        <PlayerNames players={drawnPlayers} visitingOrder={stops} ball={ball?.coordinates ?? null} move={move} getTextId={getNameTextId} />
         {drawnPlayers.map((player) => (
           <Player
             key={player.id}
             player={player}
             isSelected={player.id === selectedId}
+            isRaised={player.id === raisedId}
+            isMoving={player.id === movingId}
             isTabStop={player.id === tabStopId}
             forget={forget}
             nameTextId={getNameTextId(player.id)}
@@ -95,10 +106,16 @@ export function Pitch({ players, ball, attackingTeam, visitingOrder, selectedId,
         ))}
         <g aria-hidden="true">
           {drawnPlayers.map((player) => (
-            <RaisedCopy key={player.id} player={player} isRaised={player.id === selectedId} />
+            <RaisedCopy
+              key={player.id}
+              player={player}
+              isRaised={player.id === raisedId}
+              isSelected={player.id === selectedId}
+              isMoving={player.id === movingId}
+            />
           ))}
         </g>
-        {ball && <Ball {...ball} isSelected={selectedId === BALL_ID} isTabStop={tabStopId === BALL_ID} />}
+        {ball && <Ball {...ball} isSelected={selectedId === BALL_ID} isTabStop={tabStopId === BALL_ID} isMoving={movingId === BALL_ID} />}
       </svg>
     </div>
   )

@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { VisuallyHidden } from 'react-aria-components'
 import { useAnnounce } from '../announcements/useAnnounce'
 import { ControlsScreen } from '../controls-screen/ControlsScreen'
@@ -9,16 +10,26 @@ import { getFormationName } from '../formations/formationsForMode'
 import { findZoneInPlan, isEmptyPlan, listVisitingOrder } from '../plan/normalMode/normalModePlanQueries'
 import { PitchWithPanel } from '../player-panel/PitchWithPanel'
 import { listPitchPlayers } from './listPitchPlayers'
+import { previewMove } from './moveChange'
+import { useNormalModeMove } from './useNormalModeMove'
 import { useNormalModePlan } from './useNormalModePlan'
 
+function useCancelOnLeaving(cancel: () => void): void {
+  useLayoutEffect(() => cancel, [cancel])
+}
+
 export function NormalMode() {
-  const { history, failedChange, makeChange } = useNormalModePlan()
+  const { history, failedChange, makeChange, moveState, applyMoveAction } = useNormalModePlan()
   if (failedChange) {
     throw failedChange.error
   }
   const { plan } = history
   const { isOpen: isPitchCovered, closeThenFocusSettingsButton } = useControlsScreen()
   const shownPlan = useHeldWhileCovered(plan, isPitchCovered)
+  const { move, cancel: cancelMove } = useNormalModeMove()
+  const shownMove = useHeldWhileCovered(move, isPitchCovered)
+  const drawnPlan = previewMove(shownPlan, shownMove)
+  useCancelOnLeaving(cancelMove)
   const announce = useAnnounce()
   useOpenControlsOnArrival(isEmptyPlan(plan))
 
@@ -28,6 +39,7 @@ export function NormalMode() {
       heading="My team"
       chosenFormationId={plan.myTeam.formationId}
       onChoose={(formationId) => {
+        cancelMove()
         makeChange({ type: 'chooseFormation', teamId: 'myTeam', formationId })
         closeThenFocusSettingsButton()
         announce(`My team, ${getFormationName('normal', formationId)}`)
@@ -45,8 +57,11 @@ export function NormalMode() {
         right={formationPicker}
         panelSide="left"
         onNamePlayer={(playerId, typedName) => makeChange({ type: 'namePlayer', playerId, typedName })}
-        players={listPitchPlayers(shownPlan)}
-        ball={{ coordinates: shownPlan.ball, zone: findZoneInPlan(shownPlan, shownPlan.ball) }}
+        players={listPitchPlayers(drawnPlan)}
+        ball={{ coordinates: drawnPlan.ball, zone: findZoneInPlan(drawnPlan, drawnPlan.ball) }}
+        move={shownMove}
+        lastMovedId={moveState.lastMovedId}
+        onSelectPlayer={(id) => applyMoveAction({ type: 'select', id })}
         attackingTeam={shownPlan.attackingTeam}
         visitingOrder={listVisitingOrder(shownPlan)}
       />

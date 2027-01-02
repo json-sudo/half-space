@@ -23,9 +23,10 @@ type Props = {
   name: string
   width: number
   spots: NameSpots | undefined
+  isMoving: boolean
 }
 
-export function PlayerName({ textId, player, name, width, spots }: Props) {
+export function PlayerName({ textId, player, name, width, spots, isMoving }: Props) {
   const { id, coordinates, presence } = player
   const [lastSpots, setLastSpots] = useState(spots)
   if (spots && !hasSameContents(spots, lastSpots)) {
@@ -39,6 +40,7 @@ export function PlayerName({ textId, player, name, width, spots }: Props) {
     <PlayerSizedGroup
       coordinates={coordinates}
       presence={presence}
+      isMoving={isMoving}
       data-player-name={id}
       data-selects={presence === 'leaving' ? undefined : id}
       aria-hidden="true"
@@ -48,6 +50,7 @@ export function PlayerName({ textId, player, name, width, spots }: Props) {
         key={redrawWithoutSlidingKey}
         id={textId}
         data-name-text={id}
+        data-moving={isMoving || undefined}
         className={`${styles['name']} ${transitionStyles['transition']}`}
         style={shownSpots && toOffsets(shownSpots)}
         fontSize={NAME_SIZE}

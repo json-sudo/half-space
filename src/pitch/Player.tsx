@@ -23,21 +23,23 @@ export type PitchPlayer = {
 type Props = {
   player: DrawnPlayer
   isSelected: boolean
+  isRaised: boolean
+  isMoving: boolean
   isTabStop: boolean
   forget: (playerId: string) => void
   nameTextId: string
 }
 
-export function Player({ player, isSelected, isTabStop, forget, nameTextId }: Props) {
+export function Player({ player, isSelected, isRaised, isMoving, isTabStop, forget, nameTextId }: Props) {
   const { id, team, isGoalkeeper, label, name, coordinates, presence } = player
   useForgetOnceFaded(player, forget)
   const attributes =
     presence === 'leaving' ? { 'aria-hidden': true, tabIndex: -1 } : toPitchButton({ id, description: describePlayer(player), isSelected, isTabStop })
 
   return (
-    <PlayerSizedGroup {...attributes} coordinates={coordinates} presence={presence} data-player={id}>
+    <PlayerSizedGroup {...attributes} coordinates={coordinates} presence={presence} isMoving={isMoving} data-player={id}>
       {name && <title>{name}</title>}
-      <PlayerMarker team={team} isGoalkeeper={isGoalkeeper} label={name ? null : label} />
+      <PlayerMarker team={team} isGoalkeeper={isGoalkeeper} label={name ? null : label} isSelected={isSelected && !isRaised} />
       {presence !== 'leaving' && <FocusRing isSquare={team === 'opponent'} nameToRedrawId={name ? nameTextId : undefined} />}
     </PlayerSizedGroup>
   )

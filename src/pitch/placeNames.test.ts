@@ -31,14 +31,16 @@ type Scene = {
   width?: number
   ball?: { across: number; along: number }
   share?: number
+  moved?: Standing
 }
 
-function place({ players, named = ['saka'], width = WIDTH, ball, share = playerShare }: Scene) {
+function place({ players, named = ['saka'], width = WIDTH, ball, share = playerShare, moved }: Scene) {
   return placeNames({
     players: players.map(({ id, team, across, along }) => ({ id, team, coordinates: toCoordinates({ across, along }) })),
     names: named.map((id) => ({ id, width })),
     ball: ball ? toCoordinates(ball) : null,
     playerShare: share,
+    ...(moved && { movedSince: { id: moved.id, coordinates: toCoordinates(moved) } }),
   })
 }
 
@@ -212,5 +214,69 @@ describe('two names that run into each other', () => {
     const spot = spotOf({ players: [saka, under, higherUp], named: ['saka', 'higherUp'] })
 
     expect(isBeside(spot)).toBe(true)
+  })
+})
+
+describe('a name on the move', () => {
+  const inSpace = standing('saka', 20, 75)
+
+  it('stays under its player', () => {
+    expect(spotOf({ players: [saka], moved: inSpace })).toEqual(spotOf({ players: [saka] }))
+  })
+
+  it('stays above its player after they leave the one it was avoiding', () => {
+    expect(isAbove(spotOf({ players: [saka, under], moved: inSpace }))).toBe(true)
+  })
+
+  it('stays beside its player after they leave the crowd', () => {
+    const players = [saka, under, over]
+
+    expect(spotOf({ players, moved: inSpace })).toEqual(spotOf({ players }))
+  })
+
+  it('does not dodge a player it is taken onto', () => {
+    const waiting = standing('waiting', 20, 71.5)
+
+    expect(isBelow(spotOf({ players: [saka, waiting], moved: inSpace }))).toBe(true)
+    expect(isAbove(spotOf({ players: [inSpace, waiting] }))).toBe(true)
+  })
+
+  it('goes to the usual spot when there is no grass above', () => {
+    expect(isBelow(spotOf({ players: [saka, under], moved: standing('saka', 34, PITCH_LENGTH) }))).toBe(true)
+  })
+
+  it('goes to the usual spot when there is no grass beside', () => {
+    const spot = spotOf({ players: [saka, under, over], moved: standing('saka', PITCH_WIDTH, 75) })
+
+    expect(isBelow(spot)).toBe(true)
+    expect(spot.x).toBeLessThan(0)
+  })
+
+  it('goes above a player taken to the bottom goal line', () => {
+    expect(isAbove(spotOf({ players: [saka], moved: standing('saka', 34, 0) }))).toBe(true)
+  })
+
+  it('stays above a player taken up from the bottom goal line', () => {
+    expect(isAbove(spotOf({ players: [standing('saka', 34, 0)], moved: inSpace }))).toBe(true)
+  })
+
+  it('stays above, shifted inwards, by a touchline', () => {
+    const spot = spotOf({ players: [saka, under], moved: standing('saka', 0, 50) })
+
+    expect(isAbove(spot)).toBe(true)
+    expect(spot.x).toBeGreaterThan(0)
+  })
+
+  it('is centred again once its player leaves the touchline', () => {
+    expect(spotOf({ players: [standing('saka', 0, 50)], moved: inSpace }).x).toBe(0)
+  })
+
+  it('leaves every other name where it was', () => {
+    const rice = standing('rice', 54, 50)
+    const underRice = standing('saka', 54, 46.5)
+    const scene = { players: [saka, rice], named: ['rice'] }
+
+    expect(isBelow(spotOf({ ...scene, moved: underRice }, 'rice'))).toBe(true)
+    expect(isAbove(spotOf({ players: [underRice, rice], named: ['rice'] }, 'rice'))).toBe(true)
   })
 })

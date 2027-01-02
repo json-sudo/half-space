@@ -40,13 +40,15 @@ type Props = {
   zone: Zone
   isSelected: boolean
   isTabStop: boolean
+  isMoving: boolean
 }
 
-export function Ball({ coordinates, zone, isSelected, isTabStop }: Props) {
+export function Ball({ coordinates, zone, isSelected, isTabStop, isMoving }: Props) {
   return (
     <g
       {...toPitchButton({ id: BALL_ID, description: describeBall(zone), isSelected, isTabStop })}
       data-testid="ball"
+      data-moving={isMoving || undefined}
       className={transitionStyles['transition']}
       style={placeOnDrawing(coordinates)}
     >

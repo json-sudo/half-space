@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getDistance, getMetresBetween, moveByMetres, moveToOtherEnd, toCoordinates, toMetres } from './pitchMeasurements'
+import { getDistance, getMetresBetween, moveByMetres, moveToOtherEnd, stopAtPitchLines, toCoordinates, toMetres } from './pitchMeasurements'
 import { deepFreeze } from './testHelpers'
 
 describe('a spot on the pitch in metres', () => {
@@ -56,5 +56,16 @@ describe('moving a spot by metres', () => {
 describe('the matching spot at the other end', () => {
   it('is half a turn away', () => {
     expect(moveToOtherEnd(deepFreeze({ x: 17, y: 31 }))).toEqual({ x: 83, y: 69 })
+  })
+})
+
+describe('keeping a spot on the pitch', () => {
+  it.each([
+    { spot: { x: 40, y: 60 }, kept: { x: 40, y: 60 } },
+    { spot: { x: 0, y: 100 }, kept: { x: 0, y: 100 } },
+    { spot: { x: -3, y: 104 }, kept: { x: 0, y: 100 } },
+    { spot: { x: 130, y: -8 }, kept: { x: 100, y: 0 } },
+  ])('stops $spot at the lines', ({ spot, kept }) => {
+    expect(stopAtPitchLines(deepFreeze(spot))).toEqual(kept)
   })
 })

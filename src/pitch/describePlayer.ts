@@ -1,5 +1,6 @@
 import type { TeamId } from '../plan/teamId'
 import type { Strip, Third, Zone } from '../plan/zones'
+import { BALL_ID } from './Ball'
 import type { PitchPlayer } from './Player'
 
 const TEAM_NAMES: Record<TeamId, string> = { myTeam: 'my team', opponent: 'opponent' }
@@ -43,4 +44,29 @@ export function describeBall(zone: Zone): string {
 
 export function describePitch(attackingTeam: TeamId): string {
   return `Pitch, ${TEAM_NAMES[attackingTeam]} attacking`
+}
+
+export const MOVE_CANCELLED = 'Move cancelled'
+
+type Moved = PitchPlayer | typeof BALL_ID
+
+export function describeZone(zone: Zone): string {
+  return listZoneNames(zone).join(', ')
+}
+
+function nameMoved(moved: Moved): string {
+  if (moved === BALL_ID) return 'ball'
+
+  return moved.name || moved.spokenPosition || moved.label || 'player'
+}
+
+export function describePickUp(moved: Moved): string {
+  return `Moving ${nameMoved(moved)}`
+}
+
+export function describeDrop(moved: Moved, zone: Zone): string {
+  const isNamed = moved !== BALL_ID && Boolean(moved.name)
+  const who = nameMoved(moved)
+
+  return `${isNamed ? who : capitalise(who)} moved, ${describeZone(zone)}`
 }

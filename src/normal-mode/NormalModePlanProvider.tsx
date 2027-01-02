@@ -7,6 +7,7 @@ import {
   type NormalModeHistoryChange,
 } from '../plan/normalMode/normalModeHistory'
 import { createNormalModePlan } from '../plan/normalMode/normalModePlan'
+import { useMoveStore } from '../pitch/useMoveStore'
 import { isDesktopWidth } from '../styles/breakpoint'
 import { NormalModePlanContext } from './useNormalModePlan'
 
@@ -23,6 +24,7 @@ function applyAction(opened: Guarded<NormalModeHistory> | null, action: Action):
 
 export function NormalModePlanProvider({ isNormalModeOpen, children }: { isNormalModeOpen: boolean; children: ReactNode }) {
   const [opened, dispatch] = useReducer(applyAction, null)
+  const moveStore = useMoveStore()
 
   if (isNormalModeOpen && !opened) {
     dispatch({ type: 'open', isOpponentOn: !isDesktopWidth() })
@@ -34,6 +36,7 @@ export function NormalModePlanProvider({ isNormalModeOpen, children }: { isNorma
     makeChange: dispatch,
     dismissFailedChange: () => dispatch({ type: 'dismissFailedChange' }),
     startOver: () => dispatch({ type: 'startOver' }),
+    ...moveStore,
   }
 
   return <NormalModePlanContext value={contextValue}>{children}</NormalModePlanContext>

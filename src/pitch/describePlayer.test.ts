@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { describeBall, describePitch, describePlayer, getPositionTitle } from './describePlayer'
+import { BALL_ID } from './Ball'
+import { describeBall, describeDrop, describePickUp, describePitch, describePlayer, describeZone, getPositionTitle } from './describePlayer'
 import type { PitchPlayer } from './Player'
 
 const winger: PitchPlayer = {
@@ -53,5 +54,25 @@ describe('the position shown for a player', () => {
     { kind: 'no position', player: unplaced, title: 'Player' },
   ])('is "$title" for $kind', ({ player, title }) => {
     expect(getPositionTitle(player)).toBe(title)
+  })
+})
+
+describe('what screen readers hear about a move', () => {
+  const zone = { strip: 'right', third: 'final' } as const
+
+  it.each([
+    { kind: 'a named player', subject: { ...winger, name: 'Saka' }, pickedUp: 'Moving Saka', dropped: 'Saka moved' },
+    { kind: 'a name with no capital', subject: { ...winger, name: 'de Bruyne' }, pickedUp: 'Moving de Bruyne', dropped: 'de Bruyne moved' },
+    { kind: 'an unnamed player', subject: winger, pickedUp: 'Moving right winger', dropped: 'Right winger moved' },
+    { kind: 'a player with neither a name nor a position', subject: unplaced, pickedUp: 'Moving player', dropped: 'Player moved' },
+    { kind: 'a sub with no position', subject: sub, pickedUp: 'Moving S1', dropped: 'S1 moved' },
+    { kind: 'the ball', subject: BALL_ID as typeof BALL_ID, pickedUp: 'Moving ball', dropped: 'Ball moved' },
+  ])('calls $kind "$pickedUp", then "$dropped"', ({ subject, pickedUp, dropped }) => {
+    expect(describePickUp(subject)).toBe(pickedUp)
+    expect(describeDrop(subject, zone)).toBe(`${dropped}, right, final third`)
+  })
+
+  it('reads a zone by itself', () => {
+    expect(describeZone({ strip: 'leftHalfSpace', third: 'defensive' })).toBe('left half-space, defensive third')
   })
 })
